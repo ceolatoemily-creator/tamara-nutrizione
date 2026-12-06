@@ -1,0 +1,2915 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#10223b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tamara Apostolico" />
+  <meta name="application-name" content="Tamara Apostolico" />
+  <meta name="description" content="Piattaforma professionale di Personal Training & Nutrizione Sportiva ON/OFF - Tamara Apostolico" />
+  <title>Tamara Apostolico | Personal Trainer & Diet Coaching</title>
+
+  <!-- Web App Manifest & Icone PWA dinamiche -->
+  <link id="pwa-manifest-link" rel="manifest" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
+  <link id="pwa-favicon" rel="icon" type="image/svg+xml" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Configurazione Palette "Clinical Vitality" -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              50: '#f4f7f5',
+              100: '#e6ede8',
+              200: '#d0ddd5',
+            },
+            navy: {
+              900: '#10223b',
+              800: '#183153',
+              700: '#234470',
+            },
+            cerulean: {
+              50: '#ebf6fc',
+              500: '#1ca3de',
+              600: '#1487ba',
+            },
+            mint: {
+              50: '#eaf8f0',
+              500: '#27ae60',
+              600: '#1e8e4d',
+            },
+            coral: {
+              50: '#fdf2ed',
+              500: '#e67e51',
+              600: '#cf663a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f4f7f5;
+      color: #10223b;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f4f7f5;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cerulean-500 selection:text-white">
+
+  <!-- Contenitore Toast Notifiche -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Contenitore Principale dell'Applicazione -->
+  <div id="app" class="flex-1 flex flex-col min-h-screen"></div>
+
+  <!-- Modale Generica (Modifica Cliente / Conferme / Cambio Password) -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-navy-900/60 backdrop-blur-xs z-40 hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-content" class="bg-white rounded-3xl shadow-2xl border border-sage-200 max-w-lg w-full p-6 my-8 transform transition-all"></div>
+  </div>
+
+  <script>
+    // ============================================================================
+    // 1. LOGO UFFICIALE TAMARA APOSTOLICO (TA) & CONFIGURAZIONE PWA
+    // ============================================================================
+    const OFFICIAL_TA_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260">
+      <defs>
+        <linearGradient id="taGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1ca3de"/>
+          <stop offset="100%" stop-color="#1487ba"/>
+        </linearGradient>
+      </defs>
+      <circle cx="130" cy="130" r="124" fill="#10223b"/>
+      <circle cx="130" cy="130" r="113" fill="none" stroke="url(#taGrad)" stroke-width="4.5"/>
+      <circle cx="130" cy="130" r="105" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+      <path d="M58 84 H126 V99 H100 V156 H84 V99 H58 Z" fill="#ffffff"/>
+      <path d="M128 156 L156 84 H174 L202 156 H184 L178 139 H152 L146 156 Z M157 125 H173 L165 102 Z" fill="#1ca3de"/>
+      <rect x="74" y="168" width="112" height="2.5" rx="1.25" fill="#1ca3de" opacity="0.85"/>
+      <text x="130" y="187" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing="2.2">TAMARA APOSTOLICO</text>
+      <text x="130" y="203" text-anchor="middle" fill="#7dd3fc" font-family="Inter, Arial, sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.8">PERSONAL TRAINER &amp; NUTRITION</text>
+    </svg>`;
+
+    const OFFICIAL_TA_LOGO_DATA_URL = 'data:image/svg+xml;utf8,' + encodeURIComponent(OFFICIAL_TA_LOGO_SVG);
+
+    function getActiveBrandLogoSrc() {
+      if (typeof state !== 'undefined' && state && state.coach && state.coach.logoDataUrl) {
+        return state.coach.logoDataUrl;
+      }
+      return OFFICIAL_TA_LOGO_DATA_URL;
+    }
+
+    function renderBrandLogoImg(extraClasses = 'w-12 h-12', altText = 'Logo Tamara Apostolico') {
+      const src = getActiveBrandLogoSrc();
+      return `<img src="${src}" alt="${altText}" class="${extraClasses} rounded-full object-cover shadow-sm" />`;
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    function setupPWAAssets() {
+      try {
+        const iconUrl = getActiveBrandLogoSrc();
+        const appleLink = document.getElementById('pwa-apple-icon');
+        const favLink = document.getElementById('pwa-favicon');
+        if (appleLink) appleLink.href = iconUrl;
+        if (favLink) favLink.href = iconUrl;
+
+        const manifestObj = {
+          name: 'Tamara Apostolico | Diet & Coaching',
+          short_name: 'Tamara PT',
+          description: 'App ufficiale di Personal Training e Nutrizione Sportiva ON/OFF di Tamara Apostolico',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#10223b',
+          theme_color: '#10223b',
+          orientation: 'portrait',
+          icons: [
+            {
+              src: iconUrl,
+              sizes: '192x192',
+              type: iconUrl.startsWith('data:image/svg') ? 'image/svg+xml' : 'image/png',
+              purpose: 'any maskable'
+            },
+            {
+              src: iconUrl,
+              sizes: '512x512',
+              type: iconUrl.startsWith('data:image/svg') ? 'image/svg+xml' : 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) manifestLink.href = manifestUrl;
+      } catch (err) {
+        console.warn('PWA manifest setup info:', err);
+      }
+    }
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('App installata sulla schermata Home!', 'success');
+        }
+        deferredInstallPrompt = null;
+        return;
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            ${renderBrandLogoImg('w-12 h-12')}
+            <div>
+              <h3 class="font-extrabold text-lg text-navy-900">Salva come App sul Dispositivo</h3>
+              <p class="text-xs text-navy-900/60">Accesso rapido a schermo intero con icona TA</p>
+            </div>
+          </div>
+          ${isIOS ? `
+            <div class="p-4 rounded-2xl bg-cerulean-50 border border-cerulean-500/30 text-xs text-navy-900 space-y-2">
+              <p class="font-bold">Su iPhone / iPad (Safari):</p>
+              <ol class="list-decimal list-inside space-y-1.5">
+                <li>Tocca il pulsante <strong>Condividi</strong> (il quadrato con la freccia verso l'alto nella barra in basso).</li>
+                <li>Scorri verso il basso e tocca <strong>"Aggiungi alla schermata Home"</strong>.</li>
+                <li>Conferma toccando <strong>"Aggiungi"</strong> in alto a destra.</li>
+              </ol>
+            </div>
+          ` : `
+            <div class="p-4 rounded-2xl bg-cerulean-50 border border-cerulean-500/30 text-xs text-navy-900 space-y-2">
+              <p class="font-bold">Su Android (Chrome) o Computer:</p>
+              <ol class="list-decimal list-inside space-y-1.5">
+                <li>Apri il menu del browser (i <strong>tre puntini ⋮</strong> in alto a destra).</li>
+                <li>Seleziona <strong>"Installa app"</strong> oppure <strong>"Aggiungi a schermata Home"</strong>.</li>
+                <li>L'icona ufficiale <strong>TA</strong> apparirà subito sul tuo schermo!</li>
+              </ol>
+            </div>
+          `}
+          <div class="flex justify-end">
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold">Ho capito</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function downloadStandaloneHtml() {
+      try {
+        const cleanDoc = document.documentElement.cloneNode(true);
+        const appContainer = cleanDoc.querySelector('#app');
+        if (appContainer) appContainer.innerHTML = '';
+        const toastContainer = cleanDoc.querySelector('#toast-container');
+        if (toastContainer) toastContainer.innerHTML = '';
+        const modalBackdrop = cleanDoc.querySelector('#modal-backdrop');
+        if (modalBackdrop) {
+          modalBackdrop.classList.add('hidden');
+          modalBackdrop.classList.remove('flex');
+        }
+        const htmlContent = '<!DOCTYPE html>\n' + cleanDoc.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('File completo "index.html" scaricato! Caricalo su GitHub Pages.', 'success');
+      } catch (err) {
+        showToast('Errore durante il download del file HTML.', 'error');
+      }
+    }
+
+    // ============================================================================
+    // 2. DATABASE ALIMENTI INTEGRATO (VALORI PER 100g) & DATI INIZIALI
+    // ============================================================================
+    const INITIAL_FOODS = [
+      // CARBOIDRATI & CEREALI
+      { id: 'f_riso_basmati', name: 'Riso Basmati (crudo)', category: 'Carboidrati', kcal: 356, carbs: 78.0, protein: 7.5, fat: 0.6 },
+      { id: 'f_pasta_semola', name: 'Pasta di semola (cruda)', category: 'Carboidrati', kcal: 353, carbs: 72.2, protein: 12.0, fat: 1.5 },
+      { id: 'f_pasta_integrale', name: 'Pasta integrale (cruda)', category: 'Carboidrati', kcal: 335, carbs: 66.0, protein: 13.0, fat: 2.2 },
+      { id: 'f_avena', name: 'Fiocchi di avena', category: 'Carboidrati', kcal: 379, carbs: 67.7, protein: 13.2, fat: 6.5 },
+      { id: 'f_gallette_riso', name: 'Gallette di riso', category: 'Carboidrati', kcal: 387, carbs: 81.5, protein: 8.0, fat: 2.8 },
+      { id: 'f_pane_integrale', name: 'Pane integrale', category: 'Carboidrati', kcal: 247, carbs: 44.0, protein: 8.5, fat: 3.0 },
+      { id: 'f_patate', name: 'Patate', category: 'Carboidrati', kcal: 77, carbs: 17.5, protein: 2.0, fat: 0.1 },
+      { id: 'f_patate_dolci', name: 'Patate dolci (americane)', category: 'Carboidrati', kcal: 86, carbs: 20.1, protein: 1.6, fat: 0.1 },
+      { id: 'f_fette_biscottate', name: 'Fette biscottate integrali', category: 'Carboidrati', kcal: 395, carbs: 71.0, protein: 11.5, fat: 6.0 },
+      { id: 'f_quinoa', name: 'Quinoa (cruda)', category: 'Carboidrati', kcal: 368, carbs: 64.2, protein: 14.1, fat: 6.1 },
+
+      // PROTEINE
+      { id: 'f_pollo_petto', name: 'Petto di pollo (crudo)', category: 'Proteine', kcal: 110, carbs: 0.0, protein: 23.3, fat: 1.2 },
+      { id: 'f_tacchino_fesa', name: 'Fesa di tacchino (cruda)', category: 'Proteine', kcal: 107, carbs: 0.0, protein: 24.0, fat: 1.0 },
+      { id: 'f_albume', name: 'Albume d\'uovo', category: 'Proteine', kcal: 52, carbs: 0.7, protein: 10.9, fat: 0.2 },
+      { id: 'f_uovo_intero', name: 'Uova intere', category: 'Proteine', kcal: 143, carbs: 0.7, protein: 12.6, fat: 9.5 },
+      { id: 'f_merluzzo', name: 'Merluzzo / Nasello', category: 'Proteine', kcal: 82, carbs: 0.0, protein: 17.8, fat: 0.7 },
+      { id: 'f_salmone', name: 'Salmone fresco', category: 'Proteine', kcal: 208, carbs: 0.0, protein: 20.4, fat: 13.4 },
+      { id: 'f_tonno_naturale', name: 'Tonno al naturale (sgocciolato)', category: 'Proteine', kcal: 103, carbs: 0.0, protein: 24.0, fat: 0.6 },
+      { id: 'f_yogurt_greco_0', name: 'Yogurt Greco 0% grassi', category: 'Proteine', kcal: 57, carbs: 4.0, protein: 10.3, fat: 0.0 },
+      { id: 'f_whey', name: 'Proteine Whey Isolate', category: 'Proteine', kcal: 375, carbs: 2.5, protein: 86.0, fat: 1.5 },
+      { id: 'f_manzo_magro', name: 'Fettina di manzo magra', category: 'Proteine', kcal: 128, carbs: 0.0, protein: 21.5, fat: 4.2 },
+      { id: 'f_bresaola', name: 'Bresaola della Valtellina', category: 'Proteine', kcal: 151, carbs: 0.0, protein: 32.0, fat: 2.6 },
+      { id: 'f_fiocchi_latte', name: 'Fiocchi di latte magri', category: 'Proteine', kcal: 98, carbs: 3.4, protein: 11.1, fat: 4.3 },
+
+      // GRASSI
+      { id: 'f_olio_evo', name: 'Olio Extra Vergine d\'Oliva', category: 'Grassi', kcal: 884, carbs: 0.0, protein: 0.0, fat: 100.0 },
+      { id: 'f_mandorle', name: 'Mandorle sgusciate', category: 'Grassi', kcal: 579, carbs: 21.6, protein: 21.2, fat: 49.9 },
+      { id: 'f_noci', name: 'Noci sgusciate', category: 'Grassi', kcal: 654, carbs: 13.7, protein: 15.2, fat: 65.2 },
+      { id: 'f_burro_arachidi', name: 'Burro di arachidi 100%', category: 'Grassi', kcal: 588, carbs: 20.0, protein: 25.0, fat: 50.0 },
+      { id: 'f_avocado', name: 'Avocado fresco', category: 'Grassi', kcal: 160, carbs: 8.5, protein: 2.0, fat: 14.7 },
+      { id: 'f_cioccolato_85', name: 'Cioccolato fondente 85%', category: 'Grassi', kcal: 598, carbs: 19.0, protein: 9.0, fat: 51.0 },
+
+      // VERDURE & FRUTTA
+      { id: 'f_zucchine', name: 'Zucchine', category: 'Verdura', kcal: 17, carbs: 3.1, protein: 1.2, fat: 0.3 },
+      { id: 'f_spinaci', name: 'Spinaci freschi', category: 'Verdura', kcal: 23, carbs: 3.6, protein: 2.9, fat: 0.4 },
+      { id: 'f_broccoli', name: 'Broccoli', category: 'Verdura', kcal: 34, carbs: 6.6, protein: 2.8, fat: 0.4 },
+      { id: 'f_insalata', name: 'Insalata mista / Lattuga', category: 'Verdura', kcal: 15, carbs: 2.9, protein: 1.4, fat: 0.2 },
+      { id: 'f_banana', name: 'Banana', category: 'Frutta', kcal: 89, carbs: 22.8, protein: 1.1, fat: 0.3 },
+      { id: 'f_mela', name: 'Mela', category: 'Frutta', kcal: 52, carbs: 13.8, protein: 0.3, fat: 0.2 },
+      { id: 'f_frutti_bosco', name: 'Frutti di bosco / Mirtilli', category: 'Frutta', kcal: 57, carbs: 14.5, protein: 0.7, fat: 0.3 }
+    ];
+
+    const MEAL_SLOTS = [
+      { key: 'colazione', label: 'Colazione', icon: 'sunrise' },
+      { key: 'spuntino_mattina', label: 'Spuntino Mattina', icon: 'apple' },
+      { key: 'pranzo', label: 'Pranzo', icon: 'utensils' },
+      { key: 'spuntino_pomeriggio', label: 'Spuntino Pomeriggio', icon: 'zap' },
+      { key: 'cena', label: 'Cena', icon: 'moon' }
+    ];
+
+    const STORAGE_KEY = 'tamara_apostolico_coaching_v1';
+
+    function createSamplePlan() {
+      return {
+        ON: {
+          colazione: [
+            { id: 'm1', foodId: 'f_avena', grams: 60 },
+            { id: 'm2', foodId: 'f_albume', grams: 200 },
+            { id: 'm3', foodId: 'f_frutti_bosco', grams: 100 },
+            { id: 'm4', foodId: 'f_burro_arachidi', grams: 15 }
+          ],
+          spuntino_mattina: [
+            { id: 'm5', foodId: 'f_yogurt_greco_0', grams: 170 },
+            { id: 'm6', foodId: 'f_banana', grams: 120 }
+          ],
+          pranzo: [
+            { id: 'm7', foodId: 'f_riso_basmati', grams: 90 },
+            { id: 'm8', foodId: 'f_pollo_petto', grams: 160 },
+            { id: 'm9', foodId: 'f_zucchine', grams: 200 },
+            { id: 'm10', foodId: 'f_olio_evo', grams: 10 }
+          ],
+          spuntino_pomeriggio: [
+            { id: 'm11', foodId: 'f_gallette_riso', grams: 35 },
+            { id: 'm12', foodId: 'f_whey', grams: 30 }
+          ],
+          cena: [
+            { id: 'm13', foodId: 'f_patate_dolci', grams: 220 },
+            { id: 'm14', foodId: 'f_merluzzo', grams: 200 },
+            { id: 'm15', foodId: 'f_spinaci', grams: 180 },
+            { id: 'm16', foodId: 'f_olio_evo', grams: 10 }
+          ]
+        },
+        OFF: {
+          colazione: [
+            { id: 'off1', foodId: 'f_yogurt_greco_0', grams: 200 },
+            { id: 'off2', foodId: 'f_avena', grams: 40 },
+            { id: 'off3', foodId: 'f_mandorle', grams: 20 }
+          ],
+          spuntino_mattina: [
+            { id: 'off4', foodId: 'f_mela', grams: 150 },
+            { id: 'off5', foodId: 'f_whey', grams: 25 }
+          ],
+          pranzo: [
+            { id: 'off6', foodId: 'f_riso_basmati', grams: 55 },
+            { id: 'off7', foodId: 'f_tacchino_fesa', grams: 170 },
+            { id: 'off8', foodId: 'f_broccoli', grams: 200 },
+            { id: 'off9', foodId: 'f_olio_evo', grams: 15 }
+          ],
+          spuntino_pomeriggio: [
+            { id: 'off10', foodId: 'f_fiocchi_latte', grams: 150 },
+            { id: 'off11', foodId: 'f_noci', grams: 15 }
+          ],
+          cena: [
+            { id: 'off12', foodId: 'f_salmone', grams: 160 },
+            { id: 'off13', foodId: 'f_insalata', grams: 200 },
+            { id: 'off14', foodId: 'f_pane_integrale', grams: 50 },
+            { id: 'off15', foodId: 'f_olio_evo', grams: 10 }
+          ]
+        }
+      };
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const DEFAULT_STATE = {
+      coach: {
+        name: 'Tamara Apostolico',
+        email: 'tamara.apostolico89@libero.it',
+        password: 'TAM',
+        publicAppUrl: 'https://ceolatoemily-creator.github.io/tamaraapostolico-nutrizione',
+        logoDataUrl: ''
+      },
+      session: {
+        role: null,
+        clientId: null
+      },
+      foods: INITIAL_FOODS,
+      clients: [
+        {
+          id: 'cli_demo_1',
+          firstName: 'Giulia',
+          lastName: 'Rinaldi',
+          email: 'giulia.rinaldi@esempio.it',
+          password: 'GIU',
+          canChangePassword: true,
+          active: true,
+          subStart: '2025-01-10',
+          subEnd: '2026-12-31',
+          height: 166,
+          weight: 59.5,
+          age: 29,
+          plan: createSamplePlan(),
+          todayDate: getTodayISO(),
+          todayWeight: 59.3,
+          todayNote: 'Allenamento gambe completato al 100%, ottima energia.',
+          todayStatuses: {
+            colazione: 'followed',
+            spuntino_mattina: 'followed',
+            pranzo: 'pending',
+            spuntino_pomeriggio: 'pending',
+            cena: 'pending'
+          },
+          weeklyProgress3D: [
+            { label: 'Sett45', followed: 0, partial: 0, offPlan: 0, skipped: 0 },
+            { label: 'Sett46', followed: 84, partial: 10, offPlan: 6, skipped: 0 },
+            { label: 'Sett47', followed: 56, partial: 44, offPlan: 0, skipped: 0 },
+            { label: 'Sett48', followed: 93, partial: 3, offPlan: 4, skipped: 0 },
+            { label: 'Sett49', followed: 100, partial: 0, offPlan: 0, skipped: 0 }
+          ],
+          history: [
+            { date: '2026-12-02', dayType: 'ON', adherencePct: 100, weight: 60.1, note: 'Ottimo recupero' },
+            { date: '2026-12-03', dayType: 'OFF', adherencePct: 80, weight: 59.9, note: 'Aggiunto un caffè amaro' },
+            { date: '2026-12-04', dayType: 'ON', adherencePct: 100, weight: 59.7, note: 'Sessione upper intensa' },
+            { date: '2026-12-05', dayType: 'OFF', adherencePct: 100, weight: 59.5, note: 'Riposo attivo 9.000 passi' }
+          ]
+        }
+      ],
+      ui: {
+        coachSection: 'clients',
+        selectedClientId: 'cli_demo_1',
+        coachDayType: 'ON',
+        clientDayType: 'ON',
+        progressRange: '1m',
+        foodSearch: '',
+        foodCategoryFilter: 'Tutti',
+        mobileMenuOpen: false
+      }
+    };
+
+    // ============================================================================
+    // 3. GESTIONE STATO & PERSISTENZA (LOCALSTORAGE + INVITI LINK)
+    // ============================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        let currentState = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+        if (!currentState.coach) currentState.coach = {};
+        currentState.coach.name = 'Tamara Apostolico';
+        currentState.coach.email = 'tamara.apostolico89@libero.it';
+        currentState.coach.password = 'TAM';
+        if (!currentState.coach.publicAppUrl || currentState.coach.publicAppUrl.includes('netlify.app')) {
+          currentState.coach.publicAppUrl = 'https://ceolatoemily-creator.github.io/tamaraapostolico-nutrizione';
+        }
+        currentState = {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...currentState,
+          coach: {
+            ...DEFAULT_STATE.coach,
+            ...currentState.coach
+          },
+          ui: {
+            ...DEFAULT_STATE.ui,
+            ...(currentState.ui || {})
+          }
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const invitePayload = params.get('invite');
+        if (invitePayload) {
+          try {
+            const decodedJson = decodeURIComponent(escape(atob(invitePayload)));
+            const importedClient = JSON.parse(decodedJson);
+            if (importedClient && importedClient.id && importedClient.email) {
+              const existingIdx = currentState.clients.findIndex(c => c.id === importedClient.id || c.email.toLowerCase() === importedClient.email.toLowerCase());
+              if (existingIdx >= 0) {
+                currentState.clients[existingIdx] = importedClient;
+              } else {
+                currentState.clients.push(importedClient);
+              }
+              loginRoleTab = 'client';
+              setTimeout(() => {
+                const emailInput = document.getElementById('login-email');
+                const passInput = document.getElementById('login-password');
+                if (emailInput) emailInput.value = importedClient.email;
+                if (passInput) passInput.value = importedClient.password;
+                showToast(`Piano di ${importedClient.firstName} caricato dal link di invito!`);
+              }, 100);
+            }
+          } catch (e) {
+            console.warn('Link invito non valido:', e);
+          }
+        }
+
+        return currentState;
+      } catch (err) {
+        console.error('Errore caricamento stato:', err);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Errore salvataggio stato:', err);
+      }
+    }
+
+    // ============================================================================
+    // 4. UTILITÀ DI CALCOLO MACRO, CALORIE E GRAFICI 3D / TORTA SVG
+    // ============================================================================
+    function getFoodById(foodId) {
+      return state.foods.find(f => f.id === foodId) || null;
+    }
+
+    function getSelectedClient() {
+      if (!state.clients || state.clients.length === 0) return null;
+      return state.clients.find(c => c.id === state.ui.selectedClientId) || state.clients[0];
+    }
+
+    function calcKcalFromMacros(carbs, protein, fat) {
+      return (Number(carbs || 0) * 4) + (Number(protein || 0) * 4) + (Number(fat || 0) * 9);
+    }
+
+    function computeMealItems(items) {
+      let kcal = 0, carbs = 0, protein = 0, fat = 0;
+      const enriched = (items || []).map(item => {
+        const food = getFoodById(item.foodId);
+        if (!food) {
+          return { ...item, food: { name: 'Alimento rimosso', category: '-', kcal: 0, carbs: 0, protein: 0, fat: 0 }, kcal: 0, carbs: 0, protein: 0, fat: 0 };
+        }
+        const ratio = (Number(item.grams) || 0) / 100;
+        const itemKcal = food.kcal * ratio;
+        const itemCarbs = food.carbs * ratio;
+        const itemProtein = food.protein * ratio;
+        const itemFat = food.fat * ratio;
+        kcal += itemKcal;
+        carbs += itemCarbs;
+        protein += itemProtein;
+        fat += itemFat;
+        return {
+          ...item,
+          food,
+          kcal: itemKcal,
+          carbs: itemCarbs,
+          protein: itemProtein,
+          fat: itemFat
+        };
+      });
+      return { items: enriched, totals: { kcal, carbs, protein, fat } };
+    }
+
+    function computeDayTotals(client, dayType) {
+      const dayPlan = (client && client.plan && client.plan[dayType]) ? client.plan[dayType] : {};
+      let kcal = 0, carbs = 0, protein = 0, fat = 0;
+      MEAL_SLOTS.forEach(slot => {
+        const res = computeMealItems(dayPlan[slot.key] || []);
+        kcal += res.totals.kcal;
+        carbs += res.totals.carbs;
+        protein += res.totals.protein;
+        fat += res.totals.fat;
+      });
+      return { kcal, carbs, protein, fat };
+    }
+
+    function renderMealPieChartSVG(carbs, protein, fat, size = 64) {
+      const cKcal = carbs * 4;
+      const pKcal = protein * 4;
+      const fKcal = fat * 9;
+      const total = cKcal + pKcal + fKcal;
+      if (total <= 0) {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 36 36" class="shrink-0">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="#e6ede8" stroke-width="5"></circle>
+          </svg>
+        `;
+      }
+      const cPct = (cKcal / total) * 100;
+      const pPct = (pKcal / total) * 100;
+      const fPct = (fKcal / total) * 100;
+      const r = 14;
+      const circ = 2 * Math.PI * r;
+      const cDash = (cPct / 100) * circ;
+      const pDash = (pPct / 100) * circ;
+      const fDash = (fPct / 100) * circ;
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" class="-rotate-90 shrink-0">
+          <circle cx="18" cy="18" r="${r}" fill="none" stroke="#e6ede8" stroke-width="5"></circle>
+          <circle cx="18" cy="18" r="${r}" fill="none" stroke="#1ca3de" stroke-width="5"
+            stroke-dasharray="${cDash} ${circ}" stroke-dashoffset="0"></circle>
+          <circle cx="18" cy="18" r="${r}" fill="none" stroke="#27ae60" stroke-width="5"
+            stroke-dasharray="${pDash} ${circ}" stroke-dashoffset="${-cDash}"></circle>
+          <circle cx="18" cy="18" r="${r}" fill="none" stroke="#e67e51" stroke-width="5"
+            stroke-dasharray="${fDash} ${circ}" stroke-dashoffset="${-(cDash + pDash)}"></circle>
+        </svg>
+      `;
+    }
+
+    // ============================================================================
+    // GRAFICO A COLONNE IMPILATE 3D ISOMETRICO (COME DA SCREENSHOT)
+    // ============================================================================
+    function getClient3DSeries(client) {
+      const base = (client.weeklyProgress3D && client.weeklyProgress3D.length > 0)
+        ? JSON.parse(JSON.stringify(client.weeklyProgress3D))
+        : [
+            { label: 'Sett45', followed: 0, partial: 0, offPlan: 0, skipped: 0 },
+            { label: 'Sett46', followed: 84, partial: 10, offPlan: 6, skipped: 0 },
+            { label: 'Sett47', followed: 56, partial: 44, offPlan: 0, skipped: 0 },
+            { label: 'Sett48', followed: 93, partial: 3, offPlan: 4, skipped: 0 },
+            { label: 'Sett49', followed: 100, partial: 0, offPlan: 0, skipped: 0 }
+          ];
+
+      // Calcola in tempo reale l'aderenza odierna sui 5 pasti e la riflette sull'ultima colonna
+      const statuses = client.todayStatuses || {};
+      let fCount = 0, pCount = 0, oCount = 0, sCount = 0;
+      MEAL_SLOTS.forEach(s => {
+        const st = statuses[s.key] || 'pending';
+        if (st === 'followed') fCount++;
+        else if (st === 'partial') pCount++;
+        else if (st === 'modified') oCount++;
+        else if (st === 'skipped') sCount++;
+      });
+      const answered = fCount + pCount + oCount + sCount;
+      if (answered > 0) {
+        const last = base[base.length - 1];
+        last.followed = Math.round((fCount / answered) * 100);
+        last.partial = Math.round((pCount / answered) * 100);
+        last.offPlan = Math.round((oCount / answered) * 100);
+        last.skipped = Math.max(0, 100 - last.followed - last.partial - last.offPlan);
+      }
+
+      const range = state.ui.progressRange || '1m';
+      if (range === '3m') {
+        return [
+          { label: 'Sett40', followed: 72, partial: 18, offPlan: 10, skipped: 0 },
+          { label: 'Sett42', followed: 80, partial: 12, offPlan: 8, skipped: 0 },
+          { label: 'Sett44', followed: 88, partial: 8, offPlan: 4, skipped: 0 },
+          base[1],
+          base[4]
+        ];
+      }
+      if (range === '6m') {
+        return [
+          { label: 'Lug', followed: 68, partial: 20, offPlan: 12, skipped: 0 },
+          { label: 'Ago', followed: 74, partial: 16, offPlan: 10, skipped: 0 },
+          { label: 'Set', followed: 85, partial: 10, offPlan: 5, skipped: 0 },
+          { label: 'Ott', followed: 91, partial: 6, offPlan: 3, skipped: 0 },
+          { label: 'Nov', followed: 96, partial: 4, offPlan: 0, skipped: 0 }
+        ];
+      }
+      if (range === '12m') {
+        return [
+          { label: 'Q1', followed: 70, partial: 18, offPlan: 12, skipped: 0 },
+          { label: 'Q2', followed: 79, partial: 14, offPlan: 7, skipped: 0 },
+          { label: 'Q3', followed: 88, partial: 9, offPlan: 3, skipped: 0 },
+          { label: 'Q4', followed: 95, partial: 5, offPlan: 0, skipped: 0 }
+        ];
+      }
+      return base;
+    }
+
+    function render3DProgressChartCard(client) {
+      const series = getClient3DSeries(client);
+      const range = state.ui.progressRange || '1m';
+      const todayStr = formatDateIT(getTodayISO());
+
+      // Coordinate 3D isometriche SVG
+      const startX = 76;
+      const endX = 334;
+      const baseYFront = 228;
+      const topYFront = 32;
+      const plotH = baseYFront - topYFront; // 196px per 100%
+      const dx = 18;  // profondità 3D orizzontale
+      const dy = -11; // profondità 3D verticale
+
+      const levels = [0, 25, 50, 75, 100];
+      const gridLinesSVG = levels.map(val => {
+        const yFront = baseYFront - (val / 100) * plotH;
+        const yBack = yFront + dy;
+        return `
+          <text x="${startX - 10}" y="${yFront + 4}" text-anchor="end" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="11" font-weight="600">${val}</text>
+          <polyline
+            points="${startX},${yFront} ${startX + dx},${yBack} ${endX + dx},${yBack}"
+            fill="none"
+            stroke="#334155"
+            stroke-width="1.1"
+          />
+        `;
+      }).join('');
+
+      // Assi verticali 3D sinistro e destro
+      const axesSVG = `
+        <line x1="${startX}" y1="${topYFront}" x2="${startX}" y2="${baseYFront}" stroke="#475569" stroke-width="1.2" />
+        <line x1="${startX + dx}" y1="${topYFront + dy}" x2="${startX + dx}" y2="${baseYFront + dy}" stroke="#475569" stroke-width="1.2" />
+        <line x1="${endX + dx}" y1="${topYFront + dy}" x2="${endX + dx}" y2="${baseYFront + dy}" stroke="#475569" stroke-width="1.2" />
+        <line x1="${startX}" y1="${baseYFront}" x2="${endX}" y2="${baseYFront}" stroke="#475569" stroke-width="1.2" />
+      `;
+
+      // Calcolo barre 3D impilate
+      const count = series.length;
+      const slotW = (endX - startX) / count;
+      const barW = Math.min(28, slotW * 0.54);
+
+      const palette = {
+        followed: { front: '#16a34a', top: '#22c55e', side: '#15803d' }, // Verde: Ho mangiato secondo le indicazioni
+        partial:  { front: '#facc15', top: '#fde047', side: '#eab308' }, // Giallo: Ho mangiato parzialmente
+        offPlan:  { front: '#f43f5e', top: '#fb7185', side: '#e11d48' }, // Rosso: Non ho mangiato secondo indicazioni
+        skipped:  { front: '#cbd5e1', top: '#e2e8f0', side: '#94a3b8' }  // Grigio: Saltato
+      };
+
+      const barsSVG = series.map((item, idx) => {
+        const x = startX + idx * slotW + (slotW - barW) / 2 - 4;
+        const segments = [
+          { key: 'followed', val: Number(item.followed) || 0 },
+          { key: 'partial',  val: Number(item.partial) || 0 },
+          { key: 'offPlan',  val: Number(item.offPlan) || 0 },
+          { key: 'skipped',  val: Number(item.skipped) || 0 }
+        ].filter(s => s.val > 0);
+
+        let barPieces = '';
+        if (segments.length === 0) {
+          // Base piatta verde 0% come Sett45 nello screenshot
+          const y0 = baseYFront;
+          barPieces = `
+            <polygon
+              points="${x},${y0} ${x + dx},${y0 + dy} ${x + barW + dx},${y0 + dy} ${x + barW},${y0}"
+              fill="#22c55e"
+              stroke="#15803d"
+              stroke-width="0.6"
+            />
+          `;
+        } else {
+          let cumPct = 0;
+          segments.forEach((seg, sIdx) => {
+            const h = (seg.val / 100) * plotH;
+            const yBot = baseYFront - (cumPct / 100) * plotH;
+            const yTop = yBot - h;
+            const col = palette[seg.key];
+            const isTopSegment = (sIdx === segments.length - 1);
+
+            // Faccia frontale
+            barPieces += `
+              <rect x="${x}" y="${yTop}" width="${barW}" height="${h}" fill="${col.front}" />
+            `;
+            // Faccia laterale destra 3D
+            barPieces += `
+              <polygon
+                points="${x + barW},${yTop} ${x + barW + dx},${yTop + dy} ${x + barW + dx},${yBot + dy} ${x + barW},${yBot}"
+                fill="${col.side}"
+              />
+            `;
+            // Faccia superiore 3D (sul segmento più in alto)
+            if (isTopSegment) {
+              barPieces += `
+                <polygon
+                  points="${x},${yTop} ${x + dx},${yTop + dy} ${x + barW + dx},${yTop + dy} ${x + barW},${yTop}"
+                  fill="${col.top}"
+                />
+              `;
+            }
+            cumPct += seg.val;
+          });
+        }
+
+        return `
+          <g>
+            ${barPieces}
+            <text
+              x="${x + barW / 2 + 4}"
+              y="${baseYFront + 22}"
+              text-anchor="middle"
+              fill="#f8fafc"
+              font-family="Inter, sans-serif"
+              font-size="11"
+              font-weight="600"
+            >${item.label}</text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-[#16181d] text-white rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-xl space-y-5">
+          <!-- Pillola Intervallo Date & Filtri Periodo -->
+          <div class="flex flex-col items-center gap-4">
+            <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-[#262930] border border-white/10 text-xs sm:text-sm font-semibold text-slate-100">
+              <i data-lucide="calendar" class="w-4 h-4 text-amber-400"></i>
+              <span>06/11/2026 – ${todayStr}</span>
+            </div>
+
+            <div class="grid grid-cols-4 gap-2 w-full max-w-md text-center text-xs font-bold">
+              <button type="button" onclick="setProgressRange('1m')" class="py-1.5 px-2 rounded-xl transition ${range === '1m' ? 'text-amber-400 bg-white/5' : 'text-slate-400 hover:text-white'}">
+                Ultimo<br/>mese
+              </button>
+              <button type="button" onclick="setProgressRange('3m')" class="py-1.5 px-2 rounded-xl transition ${range === '3m' ? 'text-amber-400 bg-white/5' : 'text-slate-400 hover:text-white'}">
+                Ultimi 3<br/>mesi
+              </button>
+              <button type="button" onclick="setProgressRange('6m')" class="py-1.5 px-2 rounded-xl transition ${range === '6m' ? 'text-amber-400 bg-white/5' : 'text-slate-400 hover:text-white'}">
+                Ultimi 6<br/>mesi
+              </button>
+              <button type="button" onclick="setProgressRange('12m')" class="py-1.5 px-2 rounded-xl transition ${range === '12m' ? 'text-amber-400 bg-white/5' : 'text-slate-400 hover:text-white'}">
+                Ultimi 12<br/>mesi
+              </button>
+            </div>
+          </div>
+
+          <!-- Riquadro Nero Grafico 3D + Legenda -->
+          <div class="bg-[#090a0d] rounded-3xl p-4 sm:p-5 border border-white/5 space-y-4">
+            <div class="w-full overflow-x-auto">
+              <svg viewBox="0 0 380 262" class="w-full max-w-md mx-auto h-auto select-none">
+                ${gridLinesSVG}
+                ${axesSVG}
+                ${barsSVG}
+              </svg>
+            </div>
+
+            <!-- Legenda 4 Stati (identica allo screenshot) -->
+            <div class="space-y-2 pt-2 border-t border-white/10 text-xs sm:text-sm font-medium text-slate-200 max-w-md mx-auto">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3.5 h-3.5 rounded-full bg-slate-300 shrink-0"></span>
+                <span>Saltato</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-3.5 h-3.5 rounded-full bg-rose-500 shrink-0"></span>
+                <span>Non ho mangiato secondo le indicazioni</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-3.5 h-3.5 rounded-full bg-amber-400 shrink-0"></span>
+                <span>Ho mangiato parzialmente secondo le indicazioni</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <span>Ho mangiato secondo le indicazioni</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setProgressRange(rangeKey) {
+      state.ui.progressRange = rangeKey;
+      saveState();
+      render();
+    }
+
+    function formatNum(n, decimals = 1) {
+      return Number(n || 0).toFixed(decimals);
+    }
+
+    function formatDateIT(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function getSubscriptionStatus(client) {
+      if (!client.active) {
+        return { valid: false, label: 'Disattivato dal Coach', color: 'bg-red-100 text-red-700 border-red-200' };
+      }
+      const today = getTodayISO();
+      if (client.subEnd && today > client.subEnd) {
+        return { valid: false, label: `Scaduto il ${formatDateIT(client.subEnd)}`, color: 'bg-amber-100 text-amber-800 border-amber-200' };
+      }
+      return { valid: true, label: `Attivo fino al ${formatDateIT(client.subEnd)}`, color: 'bg-mint-50 text-mint-600 border-mint-500/20' };
+    }
+
+    // ============================================================================
+    // 5. NOTIFICHE TOAST, MODALI & LINK INVITO
+    // ============================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const id = 'toast_' + Date.now();
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white border-red-700'
+        : type === 'info'
+          ? 'bg-navy-900 text-white border-navy-800'
+          : 'bg-mint-600 text-white border-mint-500';
+      const el = document.createElement('div');
+      el.id = id;
+      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium transition-all ${colors}`;
+      el.innerHTML = `<span class="flex-1">${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 250);
+      }, 3600);
+    }
+
+    function openModal(htmlContent) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function logout() {
+      state.session = { role: null, clientId: null };
+      state.ui.mobileMenuOpen = false;
+      saveState();
+      render();
+    }
+
+    function getShareableBaseUrl() {
+      const savedUrl = (state.coach.publicAppUrl || '').trim();
+      if (savedUrl) return savedUrl.replace(/\/+$/, '');
+      const current = window.location.href.split('?')[0];
+      if (current.startsWith('http://') || current.startsWith('https://')) {
+        return current;
+      }
+      return '';
+    }
+
+    function buildClientInviteUrl(client) {
+      const baseUrl = getShareableBaseUrl();
+      if (!baseUrl) return '';
+      try {
+        const payloadObj = {
+          id: client.id,
+          firstName: client.firstName,
+          lastName: client.lastName,
+          email: client.email,
+          password: client.password,
+          canChangePassword: client.canChangePassword,
+          active: client.active,
+          subStart: client.subStart,
+          subEnd: client.subEnd,
+          height: client.height,
+          weight: client.weight,
+          age: client.age,
+          plan: client.plan,
+          todayDate: client.todayDate,
+          todayWeight: client.todayWeight,
+          todayNote: client.todayNote,
+          todayStatuses: client.todayStatuses || {},
+          weeklyProgress3D: client.weeklyProgress3D || [],
+          history: client.history || []
+        };
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payloadObj))));
+        return `${baseUrl}?invite=${encodeURIComponent(encoded)}`;
+      } catch (err) {
+        return baseUrl;
+      }
+    }
+
+    function updatePublicAppUrl(value) {
+      state.coach.publicAppUrl = value.trim();
+      saveState();
+    }
+
+    function sendClientInviteEmail(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+      const inviteUrl = buildClientInviteUrl(client);
+      if (!inviteUrl) {
+        showToast('Inserisci prima il "Link Pubblico dell’App" nella sezione Brand, Logo & Accesso!', 'error');
+        state.ui.coachSection = 'brand';
+        render();
+        return;
+      }
+      const subject = encodeURIComponent(`Piano Alimentare & Accesso App - ${state.coach.name}`);
+      const body = encodeURIComponent(
+        `Ciao ${client.firstName},\n\n` +
+        `clicca sul seguente link personale per aprire l'app con il tuo piano alimentare ON/OFF già caricato:\n` +
+        `${inviteUrl}\n\n` +
+        `Le tue credenziali di accesso sono:\n` +
+        `• Email: ${client.email}\n` +
+        `• Password: ${client.password}\n\n` +
+        `Buon lavoro!\n${state.coach.name}`
+      );
+      window.open(`mailto:${client.email}?subject=${subject}&body=${body}`, '_blank');
+    }
+
+    function copyClientInviteText(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+      const inviteUrl = buildClientInviteUrl(client);
+      if (!inviteUrl) {
+        showToast('Inserisci prima il "Link Pubblico dell’App" nella sezione Brand, Logo & Accesso!', 'error');
+        state.ui.coachSection = 'brand';
+        render();
+        return;
+      }
+      const text =
+        `Ciao ${client.firstName}! Ecco il link personale per accedere alla tua Area Personale (${state.coach.name}):\n` +
+        `Link: ${inviteUrl}\n` +
+        `Email: ${client.email}\n` +
+        `Password: ${client.password}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Link personale e credenziali copiati! Incollali su WhatsApp o Email.');
+    }
+
+    // ============================================================================
+    // 6. SCHERMATA DI LOGIN
+    // ============================================================================
+    let loginRoleTab = 'coach';
+
+    function renderLoginView() {
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-900 via-navy-800 to-navy-900 relative overflow-hidden">
+          <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-cerulean-500/10 blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-mint-500/10 blur-3xl pointer-events-none"></div>
+
+          <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-sage-200 overflow-hidden z-10">
+            <!-- Header Brand -->
+            <div class="bg-navy-900 px-6 py-7 text-center text-white relative">
+              <div class="mx-auto mb-3 flex items-center justify-center">
+                ${renderBrandLogoImg('w-20 h-20 border-2 border-cerulean-500/50 shadow-lg')}
+              </div>
+              <h1 class="text-xl font-extrabold tracking-tight">${state.coach.name}</h1>
+              <p class="text-xs text-cerulean-500 font-semibold uppercase tracking-widest mt-1">Personal Training &amp; Diet Coaching</p>
+              <button
+                id="pwa-install-btn"
+                type="button"
+                onclick="triggerInstallApp()"
+                class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold border border-white/15 transition"
+              >
+                <i data-lucide="smartphone" class="w-3.5 h-3.5 text-cerulean-500"></i>
+                <span>Salva App su Android / iPhone / Desktop</span>
+              </button>
+            </div>
+
+            <!-- Switch Ruolo -->
+            <div class="p-6">
+              <div class="grid grid-cols-2 gap-2 p-1 bg-sage-100 rounded-2xl mb-6">
+                <button
+                  type="button"
+                  onclick="switchLoginTab('coach')"
+                  class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${loginRoleTab === 'coach' ? 'bg-navy-900 text-white shadow-sm' : 'text-navy-900/70 hover:text-navy-900'}"
+                >
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>Personal Trainer</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="switchLoginTab('client')"
+                  class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 ${loginRoleTab === 'client' ? 'bg-cerulean-500 text-white shadow-sm' : 'text-navy-900/70 hover:text-navy-900'}"
+                >
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                  <span>Area Cliente</span>
+                </button>
+              </div>
+
+              <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-navy-900/70 mb-1.5">Email di accesso</label>
+                  <div class="relative">
+                    <i data-lucide="mail" class="w-4 h-4 text-navy-900/40 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input
+                      id="login-email"
+                      type="email"
+                      required
+                      value="${loginRoleTab === 'coach' ? state.coach.email : ''}"
+                      placeholder="${loginRoleTab === 'coach' ? 'tamara.apostolico89@libero.it' : 'nome.cognome@email.it'}"
+                      class="w-full pl-10 pr-4 py-3 rounded-2xl border border-sage-200 bg-sage-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cerulean-500 text-sm font-medium"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-navy-900/70 mb-1.5">Password</label>
+                  <div class="relative">
+                    <i data-lucide="lock" class="w-4 h-4 text-navy-900/40 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input
+                      id="login-password"
+                      type="password"
+                      required
+                      placeholder="Inserisci la password"
+                      class="w-full pl-10 pr-4 py-3 rounded-2xl border border-sage-200 bg-sage-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cerulean-500 text-sm font-medium"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full py-3.5 rounded-2xl font-bold text-sm text-white shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-2 ${loginRoleTab === 'coach' ? 'bg-navy-900 hover:bg-navy-800' : 'bg-cerulean-500 hover:bg-cerulean-600'}"
+                >
+                  <span>Accedi alla Piattaforma</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </form>
+
+              ${loginRoleTab === 'client' ? `
+                <div class="mt-5 pt-4 border-t border-sage-200">
+                  <p class="text-[11px] text-navy-900/60 text-center">
+                    Accesso riservato ai clienti attivi seguiti da <strong>${state.coach.name}</strong>. Usa le credenziali ricevute dal tuo coach.
+                  </p>
+                </div>
+              ` : `
+                <div class="mt-5 pt-4 border-t border-sage-200 text-center">
+                  <p class="text-[11px] text-navy-900/60">
+                    Area riservata alla gestione clienti, piani nutrizionali ON/OFF e database alimenti.
+                  </p>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchLoginTab(tab) {
+      loginRoleTab = tab;
+      render();
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value.trim();
+
+      if (loginRoleTab === 'coach') {
+        if (email === state.coach.email.toLowerCase() && password === state.coach.password) {
+          state.session = { role: 'coach', clientId: null };
+          saveState();
+          showToast(`Bentornata, ${state.coach.name}!`);
+          render();
+        } else {
+          showToast('Credenziali Personal Trainer non valide.', 'error');
+        }
+      } else {
+        const client = state.clients.find(c => c.email.toLowerCase() === email && c.password === password);
+        if (!client) {
+          showToast('Email o password cliente non corrette.', 'error');
+          return;
+        }
+        const sub = getSubscriptionStatus(client);
+        if (!sub.valid) {
+          showToast(`Accesso bloccato: ${sub.label}. Contatta ${state.coach.name}.`, 'error');
+          return;
+        }
+        state.session = { role: 'client', clientId: client.id };
+        if (client.todayDate !== getTodayISO()) {
+          client.todayDate = getTodayISO();
+          client.todayStatuses = {
+            colazione: 'pending',
+            spuntino_mattina: 'pending',
+            pranzo: 'pending',
+            spuntino_pomeriggio: 'pending',
+            cena: 'pending'
+          };
+          client.todayNote = '';
+        }
+        saveState();
+        showToast(`Benvenuto/a ${client.firstName}!`);
+        render();
+      }
+    }
+
+    // ============================================================================
+    // 7. AREA PERSONAL TRAINER (COACH TAMARA APOSTOLICO)
+    // ============================================================================
+    function renderCoachView() {
+      const section = state.ui.coachSection;
+      const selectedClient = getSelectedClient();
+
+      return `
+        <div class="min-h-screen flex flex-col lg:flex-row bg-sage-50">
+          <!-- Header Mobile Coach -->
+          <header class="lg:hidden bg-navy-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+            <div class="flex items-center gap-3">
+              ${renderBrandLogoImg('w-10 h-10 border border-cerulean-500/50')}
+              <div>
+                <div class="font-bold text-sm leading-tight">${state.coach.name}</div>
+                <div class="text-[11px] text-cerulean-500 font-semibold">Area Coach</div>
+              </div>
+            </div>
+            <button type="button" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl bg-navy-800 text-white">
+              <i data-lucide="${state.ui.mobileMenuOpen ? 'x' : 'menu'}" class="w-5 h-5"></i>
+            </button>
+          </header>
+
+          <!-- Sidebar Navigazione Coach -->
+          <aside class="${state.ui.mobileMenuOpen ? 'block' : 'hidden'} lg:flex lg:flex-col lg:w-72 bg-navy-900 text-white shrink-0 lg:min-h-screen sticky top-14 lg:top-0 z-20 shadow-xl">
+            <div class="hidden lg:flex items-center gap-3.5 px-6 py-6 border-b border-white/10">
+              ${renderBrandLogoImg('w-14 h-14 border-2 border-cerulean-500/60 shrink-0')}
+              <div class="min-w-0">
+                <h2 class="font-extrabold text-base truncate">${state.coach.name}</h2>
+                <p class="text-xs text-cerulean-500 font-semibold">Coach &amp; Nutrizione</p>
+              </div>
+            </div>
+
+            <nav class="p-4 space-y-1.5 flex-1">
+              <button type="button" onclick="setCoachSection('clients')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition ${section === 'clients' ? 'bg-cerulean-500 text-white shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'}">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span>Clienti &amp; Abbonamenti</span>
+                <span class="ml-auto text-xs px-2 py-0.5 rounded-full bg-white/15">${state.clients.length}</span>
+              </button>
+
+              <button type="button" onclick="setCoachSection('plan')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition ${section === 'plan' ? 'bg-cerulean-500 text-white shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'}">
+                <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                <span>Piano Alimentare ON/OFF</span>
+              </button>
+
+              <button type="button" onclick="setCoachSection('progress')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition ${section === 'progress' ? 'bg-cerulean-500 text-white shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'}">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <span>Progressi 3D &amp; Check</span>
+              </button>
+
+              <button type="button" onclick="setCoachSection('foods')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition ${section === 'foods' ? 'bg-cerulean-500 text-white shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'}">
+                <i data-lucide="database" class="w-5 h-5"></i>
+                <span>Database Alimenti</span>
+                <span class="ml-auto text-xs px-2 py-0.5 rounded-full bg-white/15">${state.foods.length}</span>
+              </button>
+
+              <button type="button" onclick="setCoachSection('brand')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition ${section === 'brand' ? 'bg-cerulean-500 text-white shadow-md' : 'text-white/75 hover:bg-white/10 hover:text-white'}">
+                <i data-lucide="award" class="w-5 h-5"></i>
+                <span>Brand, Logo &amp; Accesso</span>
+              </button>
+            </nav>
+
+            <!-- Selettore Rapido Cliente Attivo nella Sidebar -->
+            ${state.clients.length > 0 ? `
+              <div class="px-4 py-3 mx-4 mb-3 rounded-2xl bg-navy-800 border border-white/10">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-cerulean-500 mb-1">Cliente Selezionato</label>
+                <select
+                  onchange="selectClient(this.value)"
+                  class="w-full bg-navy-900 text-white text-xs font-semibold rounded-xl px-3 py-2 border border-white/15 focus:outline-none focus:ring-2 focus:ring-cerulean-500"
+                >
+                  ${state.clients.map(c => `
+                    <option value="${c.id}" ${selectedClient && selectedClient.id === c.id ? 'selected' : ''}>
+                      ${c.firstName} ${c.lastName}
+                    </option>
+                  `).join('')}
+                </select>
+              </div>
+            ` : ''}
+
+            <div class="p-4 border-t border-white/10">
+              <button type="button" onclick="logout()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-red-500/80 text-white text-xs font-bold transition">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Esci dall'Account</span>
+              </button>
+            </div>
+          </aside>
+
+          <!-- Contenuto Principale Coach -->
+          <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+            <div class="hidden lg:flex items-center justify-between mb-6 bg-white px-5 py-3 rounded-2xl border border-sage-200 shadow-xs">
+              <div class="flex items-center gap-2 text-xs font-semibold text-navy-900/70">
+                <span class="w-2 h-2 rounded-full bg-mint-500"></span>
+                <span>Pannello Professionale Personal Trainer &amp; Nutrizione Sportiva</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-bold text-navy-900">${state.coach.name}</span>
+                ${renderBrandLogoImg('w-9 h-9 border border-cerulean-500/40')}
+              </div>
+            </div>
+
+            ${section === 'clients' ? renderCoachClientsSection() : ''}
+            ${section === 'plan' ? renderCoachPlanSection() : ''}
+            ${section === 'progress' ? renderCoachProgressSection() : ''}
+            ${section === 'foods' ? renderCoachFoodsSection() : ''}
+            ${section === 'brand' ? renderCoachBrandSection() : ''}
+          </main>
+        </div>
+      `;
+    }
+
+    function toggleMobileMenu() {
+      state.ui.mobileMenuOpen = !state.ui.mobileMenuOpen;
+      render();
+    }
+
+    function setCoachSection(sec) {
+      state.ui.coachSection = sec;
+      state.ui.mobileMenuOpen = false;
+      saveState();
+      render();
+    }
+
+    function selectClient(clientId) {
+      state.ui.selectedClientId = clientId;
+      saveState();
+      render();
+    }
+
+    // --- 7A. SEZIONE GESTIONE CLIENTI & ABBONAMENTI ---
+    function renderCoachClientsSection() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold text-navy-900">Clienti &amp; Abbonamenti</h1>
+              <p class="text-sm text-navy-900/60 mt-0.5">Aggiungi nuovi clienti, imposta durata abbonamento e condividi il link con le credenziali.</p>
+            </div>
+            <button
+              type="button"
+              onclick="openNewClientModal()"
+              class="px-5 py-3 rounded-2xl bg-cerulean-500 hover:bg-cerulean-600 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition"
+            >
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Nuovo Cliente</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${state.clients.map(client => {
+              const sub = getSubscriptionStatus(client);
+              const onTotals = computeDayTotals(client, 'ON');
+              const offTotals = computeDayTotals(client, 'OFF');
+              return `
+                <div class="bg-white rounded-3xl p-5 border border-sage-200 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-navy-900 text-white font-extrabold flex items-center justify-center text-base shrink-0">
+                          ${client.firstName[0]}${client.lastName[0]}
+                        </div>
+                        <div>
+                          <h3 class="font-bold text-base text-navy-900">${client.firstName} ${client.lastName}</h3>
+                          <p class="text-xs text-navy-900/60">${client.email}</p>
+                        </div>
+                      </div>
+                      <span class="px-3 py-1 rounded-full text-[11px] font-bold border ${sub.color}">
+                        ${sub.label}
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 mt-4 p-3 rounded-2xl bg-sage-50 border border-sage-200/70 text-center">
+                      <div>
+                        <span class="block text-[10px] font-bold uppercase text-navy-900/50">Altezza</span>
+                        <span class="text-sm font-bold text-navy-900 tabular-nums">${client.height} cm</span>
+                      </div>
+                      <div>
+                        <span class="block text-[10px] font-bold uppercase text-navy-900/50">Peso Attuale</span>
+                        <span class="text-sm font-bold text-navy-900 tabular-nums">${client.todayWeight || client.weight} kg</span>
+                      </div>
+                      <div>
+                        <span class="block text-[10px] font-bold uppercase text-navy-900/50">Età</span>
+                        <span class="text-sm font-bold text-navy-900 tabular-nums">${client.age} anni</span>
+                      </div>
+                    </div>
+
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-xl bg-cerulean-50 text-cerulean-600 font-bold tabular-nums">ON: ${Math.round(onTotals.kcal)} kcal</span>
+                        <span class="px-2.5 py-1 rounded-xl bg-sage-100 text-navy-900 font-bold tabular-nums">OFF: ${Math.round(offTotals.kcal)} kcal</span>
+                      </div>
+                      <div class="text-navy-900/70 font-medium">
+                        Password: <code class="px-2 py-0.5 rounded bg-sage-100 font-bold text-navy-900">${client.password}</code>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="pt-3 border-t border-sage-200 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onclick="editClientPlan('${client.id}')"
+                      class="flex-1 py-2.5 px-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                    >
+                      <i data-lucide="utensils" class="w-3.5 h-3.5"></i>
+                      <span>Dieta ON/OFF</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="viewClientProgress('${client.id}')"
+                      class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                    >
+                      <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+                      <span>3D</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="sendClientInviteEmail('${client.id}')"
+                      title="Invia email con link e credenziali"
+                      class="py-2.5 px-3 rounded-xl bg-cerulean-50 hover:bg-cerulean-500 text-cerulean-600 hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                    >
+                      <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                      <span>Invia</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="copyClientInviteText('${client.id}')"
+                      title="Copia link e credenziali"
+                      class="p-2.5 rounded-xl bg-sage-100 hover:bg-sage-200 text-navy-900 transition"
+                    >
+                      <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="openEditClientModal('${client.id}')"
+                      title="Modifica dati e abbonamento"
+                      class="p-2.5 rounded-xl bg-sage-100 hover:bg-sage-200 text-navy-900 transition"
+                    >
+                      <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function editClientPlan(clientId) {
+      state.ui.selectedClientId = clientId;
+      state.ui.coachSection = 'plan';
+      saveState();
+      render();
+    }
+
+    function viewClientProgress(clientId) {
+      state.ui.selectedClientId = clientId;
+      state.ui.coachSection = 'progress';
+      saveState();
+      render();
+    }
+
+    function openNewClientModal() {
+      const today = getTodayISO();
+      const threeMonths = new Date();
+      threeMonths.setMonth(threeMonths.getMonth() + 3);
+      const endISO = threeMonths.toISOString().split('T')[0];
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-navy-900">Aggiungi Nuovo Cliente</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-sage-100 text-navy-900/60">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <form onsubmit="handleCreateClient(event)" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Nome *</label>
+                <input id="nc-first" type="text" required placeholder="Es. Marco" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Cognome *</label>
+                <input id="nc-last" type="text" required placeholder="Es. Bianchi" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Email Cliente *</label>
+                <input id="nc-email" type="email" required placeholder="cliente@email.it" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Password Iniziale *</label>
+                <input id="nc-pass" type="text" required value="FIT${Math.floor(100 + Math.random() * 899)}" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm font-bold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Altezza (cm)</label>
+                <input id="nc-height" type="number" value="170" min="120" max="230" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Peso (kg)</label>
+                <input id="nc-weight" type="number" step="0.1" value="65.0" min="30" max="250" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Età</label>
+                <input id="nc-age" type="number" value="30" min="14" max="99" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Inizio Abbonamento</label>
+                <input id="nc-start" type="date" value="${today}" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Scadenza Abbonamento</label>
+                <input id="nc-end" type="date" value="${endISO}" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-sage-50 border border-sage-200 cursor-pointer">
+              <input id="nc-canchange" type="checkbox" checked class="w-4 h-4 accent-cerulean-500" />
+              <span class="text-xs font-semibold text-navy-900">Consenti al cliente di modificare la propria password</span>
+            </label>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-sage-100 text-navy-900 text-xs font-bold">Annulla</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-cerulean-500 hover:bg-cerulean-600 text-white text-xs font-bold shadow">Crea Scheda Cliente</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleCreateClient(e) {
+      e.preventDefault();
+      const firstName = document.getElementById('nc-first').value.trim();
+      const lastName = document.getElementById('nc-last').value.trim();
+      const email = document.getElementById('nc-email').value.trim();
+      const password = document.getElementById('nc-pass').value.trim();
+      const height = Number(document.getElementById('nc-height').value) || 170;
+      const weight = Number(document.getElementById('nc-weight').value) || 65;
+      const age = Number(document.getElementById('nc-age').value) || 30;
+      const subStart = document.getElementById('nc-start').value;
+      const subEnd = document.getElementById('nc-end').value;
+      const canChangePassword = document.getElementById('nc-canchange').checked;
+
+      if (state.clients.some(c => c.email.toLowerCase() === email.toLowerCase())) {
+        showToast('Esiste già un cliente con questa email.', 'error');
+        return;
+      }
+
+      const emptyMeals = () => ({
+        colazione: [],
+        spuntino_mattina: [],
+        pranzo: [],
+        spuntino_pomeriggio: [],
+        cena: []
+      });
+
+      const newClient = {
+        id: 'cli_' + Date.now(),
+        firstName,
+        lastName,
+        email,
+        password,
+        canChangePassword,
+        active: true,
+        subStart,
+        subEnd,
+        height,
+        weight,
+        age,
+        plan: { ON: emptyMeals(), OFF: emptyMeals() },
+        todayDate: getTodayISO(),
+        todayWeight: weight,
+        todayNote: '',
+        todayStatuses: {
+          colazione: 'pending',
+          spuntino_mattina: 'pending',
+          pranzo: 'pending',
+          spuntino_pomeriggio: 'pending',
+          cena: 'pending'
+        },
+        weeklyProgress3D: [
+          { label: 'Sett45', followed: 0, partial: 0, offPlan: 0, skipped: 0 },
+          { label: 'Sett46', followed: 80, partial: 15, offPlan: 5, skipped: 0 },
+          { label: 'Sett47', followed: 90, partial: 10, offPlan: 0, skipped: 0 },
+          { label: 'Sett48', followed: 95, partial: 5, offPlan: 0, skipped: 0 },
+          { label: 'Sett49', followed: 100, partial: 0, offPlan: 0, skipped: 0 }
+        ],
+        history: []
+      };
+
+      state.clients.push(newClient);
+      state.ui.selectedClientId = newClient.id;
+      saveState();
+      closeModal();
+      showToast(`Cliente ${firstName} ${lastName} creato con successo!`);
+      render();
+    }
+
+    function openEditClientModal(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-navy-900">Gestione Profilo &amp; Abbonamento</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-sage-100 text-navy-900/60">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <form onsubmit="handleUpdateClient(event, '${client.id}')" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Nome</label>
+                <input id="ec-first" type="text" required value="${client.firstName}" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Cognome</label>
+                <input id="ec-last" type="text" required value="${client.lastName}" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Email</label>
+                <input id="ec-email" type="email" required value="${client.email}" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Password Cliente</label>
+                <input id="ec-pass" type="text" required value="${client.password}" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm font-bold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Altezza (cm)</label>
+                <input id="ec-height" type="number" value="${client.height}" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Peso Base (kg)</label>
+                <input id="ec-weight" type="number" step="0.1" value="${client.weight}" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Età</label>
+                <input id="ec-age" type="number" value="${client.age}" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Inizio Abbonamento</label>
+                <input id="ec-start" type="date" value="${client.subStart}" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900/70 mb-1">Scadenza Abbonamento</label>
+                <input id="ec-end" type="date" value="${client.subEnd}" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-sage-50 border border-sage-200 cursor-pointer">
+                <input id="ec-active" type="checkbox" ${client.active ? 'checked' : ''} class="w-4 h-4 accent-mint-500" />
+                <span class="text-xs font-bold text-navy-900">Abbonamento Attivo (accesso consentito all'app)</span>
+              </label>
+
+              <label class="flex items-center gap-2.5 p-3 rounded-xl bg-sage-50 border border-sage-200 cursor-pointer">
+                <input id="ec-canchange" type="checkbox" ${client.canChangePassword ? 'checked' : ''} class="w-4 h-4 accent-cerulean-500" />
+                <span class="text-xs font-semibold text-navy-900">Permetti al cliente di cambiare la propria password</span>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <button type="button" onclick="deleteClient('${client.id}')" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">
+                Elimina Cliente
+              </button>
+              <div class="flex gap-2">
+                <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-sage-100 text-navy-900 text-xs font-bold">Chiudi</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold">Salva Modifiche</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleUpdateClient(e, clientId) {
+      e.preventDefault();
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+      client.firstName = document.getElementById('ec-first').value.trim();
+      client.lastName = document.getElementById('ec-last').value.trim();
+      client.email = document.getElementById('ec-email').value.trim();
+      client.password = document.getElementById('ec-pass').value.trim();
+      client.height = Number(document.getElementById('ec-height').value) || client.height;
+      client.weight = Number(document.getElementById('ec-weight').value) || client.weight;
+      client.age = Number(document.getElementById('ec-age').value) || client.age;
+      client.subStart = document.getElementById('ec-start').value;
+      client.subEnd = document.getElementById('ec-end').value;
+      client.active = document.getElementById('ec-active').checked;
+      client.canChangePassword = document.getElementById('ec-canchange').checked;
+
+      saveState();
+      closeModal();
+      showToast('Dati cliente aggiornati!');
+      render();
+    }
+
+    function deleteClient(clientId) {
+      state.clients = state.clients.filter(c => c.id !== clientId);
+      if (state.ui.selectedClientId === clientId) {
+        state.ui.selectedClientId = state.clients[0] ? state.clients[0].id : null;
+      }
+      saveState();
+      closeModal();
+      showToast('Cliente rimosso dalla lista.', 'info');
+      render();
+    }
+
+    // --- 7B. SEZIONE PIANO ALIMENTARE ON / OFF ---
+    function renderCoachPlanSection() {
+      const client = getSelectedClient();
+      if (!client) {
+        return `<div class="bg-white rounded-3xl p-8 text-center border border-sage-200"><p class="text-sm font-semibold">Nessun cliente presente. Crea prima un cliente.</p></div>`;
+      }
+      const dayType = state.ui.coachDayType;
+      const dayTotals = computeDayTotals(client, dayType);
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-3xl p-5 border border-sage-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-navy-900 text-white">Piano Nutrizionale</span>
+                <span class="text-xs text-navy-900/60 font-medium">${client.height} cm • ${client.todayWeight || client.weight} kg • ${client.age} anni</span>
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-1">${client.firstName} ${client.lastName}</h1>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="inline-flex p-1 rounded-2xl bg-sage-100 border border-sage-200">
+                <button
+                  type="button"
+                  onclick="setCoachDayType('ON')"
+                  class="px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${dayType === 'ON' ? 'bg-cerulean-500 text-white shadow' : 'text-navy-900/70 hover:text-navy-900'}"
+                >
+                  <i data-lucide="flame" class="w-4 h-4"></i>
+                  <span>GIORNO ON (Allenamento)</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="setCoachDayType('OFF')"
+                  class="px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 ${dayType === 'OFF' ? 'bg-navy-900 text-white shadow' : 'text-navy-900/70 hover:text-navy-900'}"
+                >
+                  <i data-lucide="coffee" class="w-4 h-4"></i>
+                  <span>GIORNO OFF (Riposo)</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onclick="copyDayPlanToOther()"
+                title="Copia tutti i pasti sull'altro giorno"
+                class="px-3.5 py-2.5 rounded-2xl bg-sage-100 hover:bg-sage-200 text-navy-900 text-xs font-bold flex items-center gap-1.5 transition"
+              >
+                <i data-lucide="copy-plus" class="w-4 h-4"></i>
+                <span>Copia su ${dayType === 'ON' ? 'OFF' : 'ON'}</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="exportClientPlanPDF('${client.id}')"
+                class="px-4 py-2.5 rounded-2xl bg-mint-500 hover:bg-mint-600 text-white text-xs font-bold shadow flex items-center gap-1.5 transition"
+              >
+                <i data-lucide="file-down" class="w-4 h-4"></i>
+                <span>Esporta PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Riepilogo Totali Giornalieri -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="col-span-2 lg:col-span-1 bg-navy-900 text-white rounded-3xl p-4 flex items-center justify-between shadow-sm">
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-cerulean-500 font-bold">Totale Giorno ${dayType}</span>
+                <div class="text-2xl font-extrabold tabular-nums mt-0.5">${Math.round(dayTotals.kcal)} <span class="text-xs font-normal text-white/70">kcal</span></div>
+              </div>
+              ${renderMealPieChartSVG(dayTotals.carbs, dayTotals.protein, dayTotals.fat, 56)}
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 border border-sage-200 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-cerulean-50 text-cerulean-500 flex items-center justify-center font-extrabold text-sm">C</div>
+              <div>
+                <span class="text-[11px] font-bold uppercase text-navy-900/50">Carboidrati</span>
+                <div class="text-lg font-extrabold text-navy-900 tabular-nums">${formatNum(dayTotals.carbs)} g</div>
+                <span class="text-[11px] text-cerulean-600 font-semibold tabular-nums">${Math.round(dayTotals.carbs * 4)} kcal</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 border border-sage-200 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-mint-50 text-mint-500 flex items-center justify-center font-extrabold text-sm">P</div>
+              <div>
+                <span class="text-[11px] font-bold uppercase text-navy-900/50">Proteine</span>
+                <div class="text-lg font-extrabold text-navy-900 tabular-nums">${formatNum(dayTotals.protein)} g</div>
+                <span class="text-[11px] text-mint-600 font-semibold tabular-nums">${Math.round(dayTotals.protein * 4)} kcal</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 border border-sage-200 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-coral-50 text-coral-500 flex items-center justify-center font-extrabold text-sm">G</div>
+              <div>
+                <span class="text-[11px] font-bold uppercase text-navy-900/50">Grassi</span>
+                <div class="text-lg font-extrabold text-navy-900 tabular-nums">${formatNum(dayTotals.fat)} g</div>
+                <span class="text-[11px] text-coral-600 font-semibold tabular-nums">${Math.round(dayTotals.fat * 9)} kcal</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 border border-sage-200 flex flex-col justify-center">
+              <span class="text-[11px] font-bold uppercase text-navy-900/50">Proteine / kg Peso</span>
+              <div class="text-lg font-extrabold text-navy-900 tabular-nums mt-0.5">
+                ${formatNum(dayTotals.protein / (client.todayWeight || client.weight || 1), 2)} <span class="text-xs font-semibold text-navy-900/60">g/kg</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Schede dei 5 Pasti -->
+          <div class="space-y-4">
+            ${MEAL_SLOTS.map(slot => {
+              const mealItems = (client.plan[dayType] && client.plan[dayType][slot.key]) || [];
+              const computed = computeMealItems(mealItems);
+              return `
+                <div class="bg-white rounded-3xl border border-sage-200 shadow-xs overflow-hidden">
+                  <div class="px-5 py-4 bg-sage-50/70 border-b border-sage-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      ${renderMealPieChartSVG(computed.totals.carbs, computed.totals.protein, computed.totals.fat, 52)}
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <h3 class="font-extrabold text-base text-navy-900">${slot.label}</h3>
+                          <span class="px-2.5 py-0.5 rounded-full bg-navy-900 text-white text-xs font-bold tabular-nums">${Math.round(computed.totals.kcal)} kcal</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 mt-1 text-xs font-semibold tabular-nums">
+                          <span class="text-cerulean-600 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cerulean-500"></span>Carb: ${formatNum(computed.totals.carbs)}g</span>
+                          <span class="text-mint-600 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-mint-500"></span>Prot: ${formatNum(computed.totals.protein)}g</span>
+                          <span class="text-coral-600 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-coral-500"></span>Grassi: ${formatNum(computed.totals.fat)}g</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onclick="openAddFoodToMealModal('${slot.key}')"
+                      class="px-4 py-2 rounded-xl bg-cerulean-500 hover:bg-cerulean-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition self-start sm:self-center"
+                    >
+                      <i data-lucide="plus" class="w-4 h-4"></i>
+                      <span>Aggiungi Alimento</span>
+                    </button>
+                  </div>
+
+                  <div class="p-4">
+                    ${computed.items.length === 0 ? `
+                      <p class="text-xs text-navy-900/50 text-center py-4">Nessun alimento inserito per ${slot.label.toLowerCase()} (${dayType}).</p>
+                    ` : `
+                      <div class="divide-y divide-sage-100">
+                        ${computed.items.map(item => `
+                          <div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex-1 min-w-0">
+                              <div class="font-bold text-sm text-navy-900 truncate">${item.food.name}</div>
+                              <div class="text-[11px] text-navy-900/60 tabular-nums">
+                                ${Math.round(item.kcal)} kcal • C: ${formatNum(item.carbs)}g • P: ${formatNum(item.protein)}g • G: ${formatNum(item.fat)}g
+                              </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 self-end sm:self-center">
+                              <div class="flex items-center bg-sage-50 border border-sage-200 rounded-xl px-2.5 py-1">
+                                <input
+                                  type="number"
+                                  min="1"
+                                  max="2000"
+                                  value="${item.grams}"
+                                  onchange="updateMealItemGrams('${slot.key}', '${item.id}', this.value)"
+                                  class="w-16 bg-transparent text-right font-extrabold text-sm text-navy-900 tabular-nums focus:outline-none"
+                                />
+                                <span class="text-xs font-bold text-navy-900/60 ml-1">g</span>
+                              </div>
+                              <button
+                                type="button"
+                                onclick="removeMealItem('${slot.key}', '${item.id}')"
+                                title="Rimuovi alimento"
+                                class="p-2 rounded-xl text-red-500 hover:bg-red-50 transition"
+                              >
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                              </button>
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function setCoachDayType(type) {
+      state.ui.coachDayType = type;
+      saveState();
+      render();
+    }
+
+    function copyDayPlanToOther() {
+      const client = getSelectedClient();
+      if (!client) return;
+      const fromType = state.ui.coachDayType;
+      const toType = fromType === 'ON' ? 'OFF' : 'ON';
+      client.plan[toType] = JSON.parse(JSON.stringify(client.plan[fromType]));
+      saveState();
+      showToast(`Piano ${fromType} copiato sul Giorno ${toType}!`);
+      render();
+    }
+
+    function updateMealItemGrams(mealKey, itemId, newGrams) {
+      const client = getSelectedClient();
+      if (!client) return;
+      const dayType = state.ui.coachDayType;
+      const list = client.plan[dayType][mealKey] || [];
+      const item = list.find(i => i.id === itemId);
+      if (item) {
+        item.grams = Math.max(1, Number(newGrams) || 0);
+        saveState();
+        render();
+      }
+    }
+
+    function removeMealItem(mealKey, itemId) {
+      const client = getSelectedClient();
+      if (!client) return;
+      const dayType = state.ui.coachDayType;
+      client.plan[dayType][mealKey] = (client.plan[dayType][mealKey] || []).filter(i => i.id !== itemId);
+      saveState();
+      render();
+    }
+
+    function openAddFoodToMealModal(mealKey) {
+      const slot = MEAL_SLOTS.find(s => s.key === mealKey);
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-lg font-extrabold text-navy-900">Aggiungi a ${slot ? slot.label : mealKey}</h3>
+              <p class="text-xs text-navy-900/60">Giorno ${state.ui.coachDayType} • Cerca nel database alimenti</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-sage-100 text-navy-900/60">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <div>
+            <input
+              id="modal-food-search"
+              type="text"
+              oninput="filterModalFoodList(this.value)"
+              placeholder="Cerca alimento (es. riso, pollo, albume, olio...)"
+              class="w-full px-4 py-2.5 rounded-2xl border border-sage-200 bg-sage-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-cerulean-500"
+            />
+          </div>
+
+          <div id="modal-food-results" class="max-h-72 overflow-y-auto divide-y divide-sage-100 border border-sage-200 rounded-2xl">
+            ${renderModalFoodItemsHTML('', mealKey)}
+          </div>
+        </div>
+      `);
+      setTimeout(() => {
+        const inp = document.getElementById('modal-food-search');
+        if (inp) inp.focus();
+      }, 50);
+    }
+
+    function renderModalFoodItemsHTML(query, mealKey) {
+      const q = (query || '').toLowerCase().trim();
+      const filtered = state.foods.filter(f => !q || f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q));
+      if (filtered.length === 0) {
+        return `<div class="p-6 text-center text-xs text-navy-900/60">Nessun alimento trovato. Puoi crearlo nella sezione "Database Alimenti".</div>`;
+      }
+      return filtered.map(f => `
+        <div class="p-3 flex items-center justify-between gap-2 hover:bg-sage-50">
+          <div class="min-w-0">
+            <div class="font-bold text-xs sm:text-sm text-navy-900 truncate">${f.name}</div>
+            <div class="text-[11px] text-navy-900/60 tabular-nums">
+              100g: ${Math.round(f.kcal)} kcal • C ${f.carbs}g • P ${f.protein}g • G ${f.fat}g
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input
+              id="grams_${f.id}"
+              type="number"
+              value="100"
+              min="1"
+              max="2000"
+              class="w-16 px-2 py-1.5 rounded-xl border border-sage-200 text-right text-xs font-extrabold tabular-nums"
+            />
+            <span class="text-xs font-bold text-navy-900/60">g</span>
+            <button
+              type="button"
+              onclick="confirmAddFoodToMeal('${mealKey}', '${f.id}')"
+              class="ml-1 px-3 py-1.5 rounded-xl bg-cerulean-500 hover:bg-cerulean-600 text-white text-xs font-bold"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    let activeModalMealKey = 'colazione';
+    const origOpenAddFood = openAddFoodToMealModal;
+    openAddFoodToMealModal = function(mealKey) {
+      activeModalMealKey = mealKey;
+      origOpenAddFood(mealKey);
+    };
+
+    function filterModalFoodList(val) {
+      const container = document.getElementById('modal-food-results');
+      if (container) {
+        container.innerHTML = renderModalFoodItemsHTML(val, activeModalMealKey);
+      }
+    }
+
+    function confirmAddFoodToMeal(mealKey, foodId) {
+      const client = getSelectedClient();
+      if (!client) return;
+      const gramsInput = document.getElementById('grams_' + foodId);
+      const grams = Math.max(1, Number(gramsInput ? gramsInput.value : 100) || 100);
+      const dayType = state.ui.coachDayType;
+      if (!client.plan[dayType][mealKey]) client.plan[dayType][mealKey] = [];
+      client.plan[dayType][mealKey].push({
+        id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        foodId,
+        grams
+      });
+      saveState();
+      closeModal();
+      showToast('Alimento aggiunto al pasto!');
+      render();
+    }
+
+    // --- 7C. SEZIONE PROGRESSI 3D & CHECK CLIENTI ---
+    function renderCoachProgressSection() {
+      const client = getSelectedClient();
+      if (!client) return '';
+
+      const statuses = client.todayStatuses || {};
+      const followedCount = MEAL_SLOTS.filter(s => statuses[s.key] === 'followed').length;
+      const todayAdherence = Math.round((followedCount / MEAL_SLOTS.length) * 100);
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-extrabold text-navy-900">Progressi 3D &amp; Check Giornaliero</h1>
+            <p class="text-sm text-navy-900/60 mt-0.5">Analisi settimanale 3D dell'aderenza alla dieta e monitoraggio peso di <strong>${client.firstName} ${client.lastName}</strong>.</p>
+          </div>
+
+          <!-- Grafico Colonne Impilate 3D -->
+          ${render3DProgressChartCard(client)}
+
+          <!-- Stato Odierno -->
+          <div class="bg-white rounded-3xl p-6 border border-sage-200 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sage-200 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-cerulean-600">Aggiornamento di Oggi (${formatDateIT(client.todayDate)})</span>
+                <h2 class="text-xl font-extrabold text-navy-900 mt-0.5">Aderenza Pasti Oggi: ${todayAdherence}% (${followedCount}/${MEAL_SLOTS.length})</h2>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="px-4 py-2 rounded-2xl bg-sage-50 border border-sage-200 text-right">
+                  <span class="block text-[10px] font-bold uppercase text-navy-900/50">Peso Registrato Oggi</span>
+                  <span class="text-base font-extrabold text-navy-900 tabular-nums">${client.todayWeight || client.weight} kg</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+              ${MEAL_SLOTS.map(slot => {
+                const st = statuses[slot.key] || 'pending';
+                const badge = st === 'followed'
+                  ? { text: 'Secondo indicazioni', cls: 'bg-emerald-50 text-emerald-700 border-emerald-500/30', icon: 'check-circle-2' }
+                  : st === 'partial'
+                    ? { text: 'Parzialmente', cls: 'bg-amber-50 text-amber-700 border-amber-500/30', icon: 'minus-circle' }
+                    : st === 'modified'
+                      ? { text: 'Non secondo ind.', cls: 'bg-rose-50 text-rose-700 border-rose-500/30', icon: 'alert-circle' }
+                      : st === 'skipped'
+                        ? { text: 'Saltato', cls: 'bg-slate-100 text-slate-700 border-slate-300', icon: 'slash' }
+                        : { text: 'In attesa', cls: 'bg-sage-50 text-navy-900/60 border-sage-200', icon: 'clock' };
+                return `
+                  <div class="p-3 rounded-2xl border ${badge.cls} flex flex-col justify-between gap-2">
+                    <span class="text-xs font-bold text-navy-900">${slot.label}</span>
+                    <div class="flex items-center gap-1.5 text-xs font-extrabold">
+                      <i data-lucide="${badge.icon}" class="w-4 h-4 shrink-0"></i>
+                      <span class="truncate">${badge.text}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${client.todayNote ? `
+              <div class="p-4 rounded-2xl bg-cerulean-50/70 border border-cerulean-500/20">
+                <span class="block text-[11px] font-bold uppercase text-cerulean-600 mb-1">Nota lasciata dal cliente oggi:</span>
+                <p class="text-sm text-navy-900 font-medium">"${client.todayNote}"</p>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Storico Giorni Precedenti -->
+          <div class="bg-white rounded-3xl p-6 border border-sage-200 shadow-sm">
+            <h3 class="text-lg font-extrabold text-navy-900 mb-4">Storico Check &amp; Andamento Peso</h3>
+            ${(!client.history || client.history.length === 0) ? `
+              <p class="text-xs text-navy-900/60">Nessuno storico ancora registrato.</p>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-sage-200 text-[11px] uppercase tracking-wider text-navy-900/50">
+                      <th class="py-3 px-3">Data</th>
+                      <th class="py-3 px-3">Giorno</th>
+                      <th class="py-3 px-3">Aderenza Dieta</th>
+                      <th class="py-3 px-3">Peso</th>
+                      <th class="py-3 px-3">Note Cliente</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-sage-100 text-sm">
+                    ${client.history.slice().reverse().map(h => `
+                      <tr>
+                        <td class="py-3 px-3 font-bold text-navy-900 tabular-nums">${formatDateIT(h.date)}</td>
+                        <td class="py-3 px-3">
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${h.dayType === 'ON' ? 'bg-cerulean-50 text-cerulean-600' : 'bg-sage-100 text-navy-900'}">${h.dayType}</span>
+                        </td>
+                        <td class="py-3 px-3 font-extrabold tabular-nums ${h.adherencePct >= 80 ? 'text-mint-600' : 'text-coral-600'}">${h.adherencePct}%</td>
+                        <td class="py-3 px-3 font-bold tabular-nums">${h.weight} kg</td>
+                        <td class="py-3 px-3 text-xs text-navy-900/70">${h.note || '-'}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 7D. SEZIONE DATABASE ALIMENTI ---
+    function renderCoachFoodsSection() {
+      const q = (state.ui.foodSearch || '').toLowerCase().trim();
+      const cat = state.ui.foodCategoryFilter || 'Tutti';
+      const categories = ['Tutti', 'Carboidrati', 'Proteine', 'Grassi', 'Verdura', 'Frutta'];
+
+      const filtered = state.foods.filter(f => {
+        const matchCat = cat === 'Tutti' || f.category === cat;
+        const matchQuery = !q || f.name.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-extrabold text-navy-900">Database Alimenti (per 100g)</h1>
+              <p class="text-sm text-navy-900/60 mt-0.5">Alimenti precaricati e personalizzati con calcolo automatico delle Kcal dai macronutrienti.</p>
+            </div>
+            <button
+              type="button"
+              onclick="openNewFoodModal()"
+              class="px-5 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm shadow flex items-center justify-center gap-2 transition"
+            >
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Nuovo Alimento</span>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 border border-sage-200 flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-navy-900/40 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                type="text"
+                value="${state.ui.foodSearch || ''}"
+                oninput="updateFoodSearch(this.value)"
+                placeholder="Cerca alimento..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-sage-200 bg-sage-50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-cerulean-500"
+              />
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${categories.map(c => `
+                <button
+                  type="button"
+                  onclick="setFoodCategoryFilter('${c}')"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${cat === c ? 'bg-cerulean-500 text-white' : 'bg-sage-100 text-navy-900/70 hover:text-navy-900'}"
+                >
+                  ${c}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-sage-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-sage-50 border-b border-sage-200 text-[11px] uppercase tracking-wider text-navy-900/60">
+                    <th class="py-3.5 px-4">Alimento</th>
+                    <th class="py-3.5 px-3">Categoria</th>
+                    <th class="py-3.5 px-3 text-right">Kcal / 100g</th>
+                    <th class="py-3.5 px-3 text-right text-cerulean-600">Carb (g)</th>
+                    <th class="py-3.5 px-3 text-right text-mint-600">Prot (g)</th>
+                    <th class="py-3.5 px-3 text-right text-coral-600">Grassi (g)</th>
+                    <th class="py-3.5 px-4 text-right">Azioni</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-sage-100 text-sm">
+                  ${filtered.map(f => `
+                    <tr class="hover:bg-sage-50/60">
+                      <td class="py-3 px-4 font-bold text-navy-900">${f.name}</td>
+                      <td class="py-3 px-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sage-100 text-navy-900/80">${f.category}</span>
+                      </td>
+                      <td class="py-3 px-3 text-right font-extrabold text-navy-900 tabular-nums">${Math.round(f.kcal)}</td>
+                      <td class="py-3 px-3 text-right font-semibold text-cerulean-600 tabular-nums">${formatNum(f.carbs)}</td>
+                      <td class="py-3 px-3 text-right font-semibold text-mint-600 tabular-nums">${formatNum(f.protein)}</td>
+                      <td class="py-3 px-3 text-right font-semibold text-coral-600 tabular-nums">${formatNum(f.fat)}</td>
+                      <td class="py-3 px-4 text-right">
+                        <button type="button" onclick="deleteFood('${f.id}')" class="p-1.5 rounded-lg text-red-500 hover:bg-red-50" title="Elimina alimento">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateFoodSearch(val) {
+      state.ui.foodSearch = val;
+      render();
+    }
+
+    function setFoodCategoryFilter(cat) {
+      state.ui.foodCategoryFilter = cat;
+      render();
+    }
+
+    function openNewFoodModal() {
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-navy-900">Aggiungi Alimento al Database</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-sage-100 text-navy-900/60">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <p class="text-xs text-navy-900/60">Inserisci i macronutrienti per <strong>100g</strong> di alimento: le Kcal verranno calcolate automaticamente (4 kcal/g Carb, 4 kcal/g Prot, 9 kcal/g Grassi).</p>
+
+          <form onsubmit="handleCreateFood(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-bold text-navy-900/70 mb-1">Nome Alimento *</label>
+              <input id="nf-name" type="text" required placeholder="Es. Pane di segale" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-navy-900/70 mb-1">Categoria</label>
+              <select id="nf-cat" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm bg-white">
+                <option value="Carboidrati">Carboidrati</option>
+                <option value="Proteine">Proteine</option>
+                <option value="Grassi">Grassi</option>
+                <option value="Verdura">Verdura</option>
+                <option value="Frutta">Frutta</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-cerulean-600 mb-1">Carboidrati (g)</label>
+                <input id="nf-carbs" type="number" step="0.1" min="0" max="100" value="0" oninput="previewNewFoodKcal()" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-mint-600 mb-1">Proteine (g)</label>
+                <input id="nf-prot" type="number" step="0.1" min="0" max="100" value="0" oninput="previewNewFoodKcal()" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-coral-600 mb-1">Grassi (g)</label>
+                <input id="nf-fat" type="number" step="0.1" min="0" max="100" value="0" oninput="previewNewFoodKcal()" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm font-bold" />
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-navy-900 text-white flex items-center justify-between">
+              <span class="text-xs font-semibold">Calorie Totali Calcolate (per 100g):</span>
+              <span id="nf-kcal-preview" class="text-base font-extrabold text-cerulean-500 tabular-nums">0 kcal</span>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl bg-sage-100 text-navy-900 text-xs font-bold">Annulla</button>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-cerulean-500 text-white text-xs font-bold">Salva Alimento</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function previewNewFoodKcal() {
+      const c = Number(document.getElementById('nf-carbs').value) || 0;
+      const p = Number(document.getElementById('nf-prot').value) || 0;
+      const f = Number(document.getElementById('nf-fat').value) || 0;
+      const kcal = calcKcalFromMacros(c, p, f);
+      const el = document.getElementById('nf-kcal-preview');
+      if (el) el.textContent = `${Math.round(kcal)} kcal`;
+    }
+
+    function handleCreateFood(e) {
+      e.preventDefault();
+      const name = document.getElementById('nf-name').value.trim();
+      const category = document.getElementById('nf-cat').value;
+      const carbs = Number(document.getElementById('nf-carbs').value) || 0;
+      const protein = Number(document.getElementById('nf-prot').value) || 0;
+      const fat = Number(document.getElementById('nf-fat').value) || 0;
+      const kcal = calcKcalFromMacros(carbs, protein, fat);
+
+      state.foods.unshift({
+        id: 'food_' + Date.now(),
+        name,
+        category,
+        kcal,
+        carbs,
+        protein,
+        fat
+      });
+      saveState();
+      closeModal();
+      showToast(`Alimento "${name}" aggiunto al database!`);
+      render();
+    }
+
+    function deleteFood(foodId) {
+      state.foods = state.foods.filter(f => f.id !== foodId);
+      saveState();
+      showToast('Alimento rimosso dal database.', 'info');
+      render();
+    }
+
+    // --- 7E. SEZIONE BRAND, LOGO UFFICIALE & PUBBLICAZIONE ---
+    function renderCoachBrandSection() {
+      const hasCustomLogo = Boolean(state.coach.logoDataUrl);
+      return `
+        <div class="space-y-6 max-w-2xl">
+          <div>
+            <h1 class="text-2xl font-extrabold text-navy-900">Brand, Logo &amp; App Mobile</h1>
+            <p class="text-sm text-navy-900/60 mt-0.5">Il tuo logo ufficiale <strong>TA</strong> è precaricato su tutta la piattaforma ed è modificabile esclusivamente da te.</p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-sage-200 shadow-sm space-y-5">
+            <div class="flex flex-col sm:flex-row items-center gap-5">
+              <div class="shrink-0">
+                ${renderBrandLogoImg('w-24 h-24 border-2 border-cerulean-500/50 shadow-md')}
+              </div>
+
+              <div class="space-y-2 text-center sm:text-left">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-mint-50 text-mint-600 text-[11px] font-bold">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>${hasCustomLogo ? 'Logo Personalizzato Attivo' : 'Logo Ufficiale TA Definitivo Attivo'}</span>
+                </span>
+                <h3 class="font-bold text-base text-navy-900">Logo Professionale ${state.coach.name}</h3>
+                <p class="text-xs text-navy-900/60">Visibile nella schermata di accesso, nella barra laterale, nell'icona in alto a destra, nelle stampe PDF e sull'icona dell'app sul telefono.</p>
+                <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
+                  <label class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-2 transition">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    <span>Carica Altro Logo</span>
+                    <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+                  </label>
+                  ${hasCustomLogo ? `
+                    <button type="button" onclick="removeCoachLogo()" class="px-4 py-2.5 rounded-xl bg-cerulean-50 text-cerulean-600 hover:bg-cerulean-500 hover:text-white text-xs font-bold transition">
+                      Ripristina Logo Ufficiale TA
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-sage-200 space-y-2 text-xs">
+              <div class="flex justify-between py-1.5">
+                <span class="text-navy-900/60 font-medium">Personal Trainer:</span>
+                <span class="font-bold text-navy-900">${state.coach.name}</span>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <span class="text-navy-900/60 font-medium">Email Amministratore:</span>
+                <span class="font-bold text-navy-900">${state.coach.email}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-6 border border-sage-200 shadow-sm space-y-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-cerulean-50 text-cerulean-600 flex items-center justify-center">
+                <i data-lucide="globe" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-base text-navy-900">Link Pubblico Online &amp; Aggiornamento GitHub Pages</h3>
+                <p class="text-xs text-navy-900/60">Collega il tuo indirizzo web così l'invito apre subito l'app sul telefono del cliente</p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-cerulean-50/80 border border-cerulean-500/30 space-y-2">
+              <label class="block text-xs font-extrabold text-navy-900">1. Link Pubblico dell'App (GitHub Pages):</label>
+              <input
+                type="url"
+                value="${state.coach.publicAppUrl || ''}"
+                oninput="updatePublicAppUrl(this.value)"
+                placeholder="https://ceolatoemily-creator.github.io/tamaraapostolico-nutrizione"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 bg-white text-xs sm:text-sm font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-cerulean-500"
+              />
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onclick="downloadStandaloneHtml()"
+                class="flex-1 py-3 px-4 rounded-2xl bg-mint-500 hover:bg-mint-600 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition"
+              >
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Scarica index.html Completo</span>
+              </button>
+              <button
+                type="button"
+                onclick="triggerInstallApp()"
+                class="py-3 px-4 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition"
+              >
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                <span>Installa App Ora</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        state.coach.logoDataUrl = evt.target.result;
+        saveState();
+        setupPWAAssets();
+        showToast('Nuovo logo aggiornato su tutta la piattaforma!');
+        render();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeCoachLogo() {
+      state.coach.logoDataUrl = '';
+      saveState();
+      setupPWAAssets();
+      showToast('Logo ufficiale TA ripristinato!', 'info');
+      render();
+    }
+
+    // ============================================================================
+    // 8. AREA CLIENTE (PIANO ON/OFF + CHECK PASTI + GRAFICO 3D + PESO/NOTE + PDF)
+    // ============================================================================
+    function renderClientView() {
+      const client = state.clients.find(c => c.id === state.session.clientId);
+      if (!client) {
+        logout();
+        return '';
+      }
+
+      const dayType = state.ui.clientDayType;
+      const dayTotals = computeDayTotals(client, dayType);
+      const statuses = client.todayStatuses || {};
+      const followedCount = MEAL_SLOTS.filter(s => statuses[s.key] === 'followed').length;
+      const adherencePct = Math.round((followedCount / MEAL_SLOTS.length) * 100);
+
+      return `
+        <div class="min-h-screen flex flex-col bg-sage-50 pb-12">
+          <!-- Topbar Cliente -->
+          <header class="bg-navy-900 text-white px-4 sm:px-6 py-4 sticky top-0 z-30 shadow-md">
+            <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                ${renderBrandLogoImg('w-11 h-11 border-2 border-cerulean-500/60 shrink-0')}
+                <div>
+                  <div class="text-[11px] text-cerulean-500 font-bold uppercase tracking-wider">${state.coach.name}</div>
+                  <h1 class="font-extrabold text-sm sm:text-base leading-tight">Ciao, ${client.firstName}!</h1>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="exportClientPlanPDF('${client.id}')"
+                  class="px-3 py-2 rounded-xl bg-mint-500 hover:bg-mint-600 text-white text-xs font-bold flex items-center gap-1.5 transition"
+                >
+                  <i data-lucide="file-down" class="w-4 h-4"></i>
+                  <span class="hidden sm:inline">Scarica PDF</span>
+                </button>
+
+                ${client.canChangePassword ? `
+                  <button
+                    type="button"
+                    onclick="openClientChangePasswordModal('${client.id}')"
+                    title="Cambia Password"
+                    class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition"
+                  >
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                  </button>
+                ` : ''}
+
+                <button
+                  type="button"
+                  onclick="logout()"
+                  title="Esci"
+                  class="p-2 rounded-xl bg-white/10 hover:bg-red-500/80 text-white transition"
+                >
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main class="max-w-4xl w-full mx-auto px-4 pt-5 space-y-5">
+            <!-- Switch Giorno ON / OFF -->
+            <div class="bg-white rounded-3xl p-4 border border-sage-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span class="text-xs font-bold text-navy-900/60">Seleziona la giornata di oggi:</span>
+                <p class="text-[11px] text-navy-900/50">Piano personalizzato da ${state.coach.name} (sola lettura)</p>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-sage-100">
+                <button
+                  type="button"
+                  onclick="setClientDayType('ON')"
+                  class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${dayType === 'ON' ? 'bg-cerulean-500 text-white shadow' : 'text-navy-900/70'}"
+                >
+                  <i data-lucide="flame" class="w-4 h-4"></i>
+                  <span>GIORNO ON</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="setClientDayType('OFF')"
+                  class="px-4 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${dayType === 'OFF' ? 'bg-navy-900 text-white shadow' : 'text-navy-900/70'}"
+                >
+                  <i data-lucide="coffee" class="w-4 h-4"></i>
+                  <span>GIORNO OFF</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Riepilogo Macro Giornalieri Cliente -->
+            <div class="bg-navy-900 text-white rounded-3xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                ${renderMealPieChartSVG(dayTotals.carbs, dayTotals.protein, dayTotals.fat, 66)}
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-cerulean-500">Target Giorno ${dayType}</span>
+                  <div class="text-2xl sm:text-3xl font-extrabold tabular-nums">${Math.round(dayTotals.kcal)} <span class="text-sm font-normal text-white/70">kcal</span></div>
+                  <div class="flex flex-wrap gap-3 mt-1 text-xs font-semibold tabular-nums">
+                    <span class="text-cerulean-500">Carb: ${formatNum(dayTotals.carbs)}g</span>
+                    <span class="text-mint-500">Prot: ${formatNum(dayTotals.protein)}g</span>
+                    <span class="text-coral-500">Grassi: ${formatNum(dayTotals.fat)}g</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white/10 rounded-2xl px-4 py-3 text-center sm:text-right">
+                <span class="block text-[10px] uppercase tracking-wider text-white/70 font-bold">Aderenza Oggi</span>
+                <span class="text-2xl font-extrabold text-mint-500 tabular-nums">${adherencePct}%</span>
+              </div>
+            </div>
+
+            <!-- Lista Pasti con i 4 Stati di Aderenza -->
+            <div class="space-y-4">
+              ${MEAL_SLOTS.map(slot => {
+                const items = (client.plan[dayType] && client.plan[dayType][slot.key]) || [];
+                const computed = computeMealItems(items);
+                const status = statuses[slot.key] || 'pending';
+
+                return `
+                  <div class="bg-white rounded-3xl border border-sage-200 shadow-xs overflow-hidden">
+                    <div class="px-5 py-4 bg-sage-50/70 border-b border-sage-200 flex flex-col gap-3">
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                          ${renderMealPieChartSVG(computed.totals.carbs, computed.totals.protein, computed.totals.fat, 48)}
+                          <div>
+                            <div class="flex items-center gap-2">
+                              <h3 class="font-extrabold text-base text-navy-900">${slot.label}</h3>
+                              <span class="px-2.5 py-0.5 rounded-full bg-navy-900 text-white text-xs font-bold tabular-nums">${Math.round(computed.totals.kcal)} kcal</span>
+                            </div>
+                            <div class="flex gap-3 mt-0.5 text-[11px] font-bold tabular-nums">
+                              <span class="text-cerulean-600">C: ${formatNum(computed.totals.carbs)}g</span>
+                              <span class="text-mint-600">P: ${formatNum(computed.totals.protein)}g</span>
+                              <span class="text-coral-600">G: ${formatNum(computed.totals.fat)}g</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 4 Pulsanti Stato Pasto collegati al Grafico 3D -->
+                      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                        <button
+                          type="button"
+                          onclick="setClientMealStatus('${slot.key}', 'followed')"
+                          class="px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 border transition ${status === 'followed' ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs' : 'bg-white text-navy-900/75 border-sage-200 hover:bg-emerald-50'}"
+                        >
+                          <span class="w-2.5 h-2.5 rounded-full ${status === 'followed' ? 'bg-white' : 'bg-emerald-500'}"></span>
+                          <span>Secondo indicazioni</span>
+                        </button>
+                        <button
+                          type="button"
+                          onclick="setClientMealStatus('${slot.key}', 'partial')"
+                          class="px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 border transition ${status === 'partial' ? 'bg-amber-400 text-navy-900 border-amber-500 shadow-xs' : 'bg-white text-navy-900/75 border-sage-200 hover:bg-amber-50'}"
+                        >
+                          <span class="w-2.5 h-2.5 rounded-full ${status === 'partial' ? 'bg-navy-900' : 'bg-amber-400'}"></span>
+                          <span>Parzialmente</span>
+                        </button>
+                        <button
+                          type="button"
+                          onclick="setClientMealStatus('${slot.key}', 'modified')"
+                          class="px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 border transition ${status === 'modified' ? 'bg-rose-500 text-white border-rose-600 shadow-xs' : 'bg-white text-navy-900/75 border-sage-200 hover:bg-rose-50'}"
+                        >
+                          <span class="w-2.5 h-2.5 rounded-full ${status === 'modified' ? 'bg-white' : 'bg-rose-500'}"></span>
+                          <span>Non secondo ind.</span>
+                        </button>
+                        <button
+                          type="button"
+                          onclick="setClientMealStatus('${slot.key}', 'skipped')"
+                          class="px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 border transition ${status === 'skipped' ? 'bg-slate-600 text-white border-slate-700 shadow-xs' : 'bg-white text-navy-900/75 border-sage-200 hover:bg-slate-100'}"
+                        >
+                          <span class="w-2.5 h-2.5 rounded-full ${status === 'skipped' ? 'bg-white' : 'bg-slate-400'}"></span>
+                          <span>Saltato</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="p-4">
+                      ${computed.items.length === 0 ? `
+                        <p class="text-xs text-navy-900/50 text-center py-2">Nessun alimento previsto in questo pasto.</p>
+                      ` : `
+                        <div class="divide-y divide-sage-100">
+                          ${computed.items.map(item => `
+                            <div class="py-2.5 flex items-center justify-between gap-3">
+                              <div>
+                                <div class="font-bold text-sm text-navy-900">${item.food.name}</div>
+                                <div class="text-[11px] text-navy-900/60 tabular-nums">
+                                  ${Math.round(item.kcal)} kcal • C ${formatNum(item.carbs)}g • P ${formatNum(item.protein)}g • G ${formatNum(item.fat)}g
+                                </div>
+                              </div>
+                              <div class="px-3 py-1 rounded-xl bg-sage-100 text-navy-900 font-extrabold text-sm tabular-nums shrink-0">
+                                ${item.grams} g
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      `}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Grafico 3D Progressi Settimanali -->
+            <div class="space-y-2">
+              <h2 class="text-base font-extrabold text-navy-900 px-1">I Tuoi Progressi Alimentari 3D</h2>
+              ${render3DProgressChartCard(client)}
+            </div>
+
+            <!-- Check Peso & Note per il Coach -->
+            <div class="bg-white rounded-3xl p-5 border border-sage-200 shadow-sm space-y-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-cerulean-50 text-cerulean-600 flex items-center justify-center">
+                  <i data-lucide="scale" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-extrabold text-base text-navy-900">Aggiornamento Peso &amp; Note per ${state.coach.name}</h3>
+                  <p class="text-xs text-navy-900/60">Registra il peso di oggi e segnala eventuali variazioni o sensazioni.</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-navy-900/70 mb-1">Peso Odierno (kg)</label>
+                  <input
+                    id="cli-today-weight"
+                    type="number"
+                    step="0.1"
+                    value="${client.todayWeight || client.weight}"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm font-extrabold tabular-nums"
+                  />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-navy-900/70 mb-1">Note / Variazioni Pasti</label>
+                  <input
+                    id="cli-today-note"
+                    type="text"
+                    value="${client.todayNote || ''}"
+                    placeholder="Es. Ho sostituito il pollo con merluzzo, energia alta..."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="saveClientDailyCheck('${client.id}')"
+                class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow flex items-center justify-center gap-2 transition"
+              >
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>Salva Check Giornaliero</span>
+              </button>
+            </div>
+          </main>
+        </div>
+      `;
+    }
+
+    function setClientDayType(type) {
+      state.ui.clientDayType = type;
+      saveState();
+      render();
+    }
+
+    function setClientMealStatus(mealKey, status) {
+      const client = state.clients.find(c => c.id === state.session.clientId);
+      if (!client) return;
+      if (!client.todayStatuses) client.todayStatuses = {};
+      client.todayStatuses[mealKey] = client.todayStatuses[mealKey] === status ? 'pending' : status;
+      saveState();
+      render();
+    }
+
+    function saveClientDailyCheck(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+      const w = Number(document.getElementById('cli-today-weight').value);
+      const note = document.getElementById('cli-today-note').value.trim();
+      if (w > 0) client.todayWeight = w;
+      client.todayNote = note;
+      client.todayDate = getTodayISO();
+
+      const statuses = client.todayStatuses || {};
+      const followedCount = MEAL_SLOTS.filter(s => statuses[s.key] === 'followed').length;
+      const adherencePct = Math.round((followedCount / MEAL_SLOTS.length) * 100);
+
+      if (!client.history) client.history = [];
+      const existingIdx = client.history.findIndex(h => h.date === client.todayDate);
+      const entry = {
+        date: client.todayDate,
+        dayType: state.ui.clientDayType,
+        adherencePct,
+        weight: client.todayWeight,
+        note: client.todayNote
+      };
+      if (existingIdx >= 0) {
+        client.history[existingIdx] = entry;
+      } else {
+        client.history.push(entry);
+      }
+
+      saveState();
+      showToast('Check giornaliero e grafico 3D aggiornati!');
+      render();
+    }
+
+    function openClientChangePasswordModal(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client || !client.canChangePassword) return;
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-navy-900">Modifica Password Personale</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-xl hover:bg-sage-100 text-navy-900/60">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <form onsubmit="handleClientPasswordChange(event, '${client.id}')" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-navy-900/70 mb-1">Nuova Password</label>
+              <input id="cp-new" type="text" required minlength="3" placeholder="Inserisci nuova password" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm font-bold" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-sage-100 text-navy-900 text-xs font-bold">Annulla</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-cerulean-500 text-white text-xs font-bold">Aggiorna Password</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function handleClientPasswordChange(e, clientId) {
+      e.preventDefault();
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+      const newPass = document.getElementById('cp-new').value.trim();
+      if (newPass.length < 3) return;
+      client.password = newPass;
+      saveState();
+      closeModal();
+      showToast('Password aggiornata con successo!');
+      render();
+    }
+
+    // ============================================================================
+    // 9. ESPORTAZIONE / STAMPA PDF PROFESSIONALE (GIORNI ON + OFF)
+    // ============================================================================
+    function exportClientPlanPDF(clientId) {
+      const client = state.clients.find(c => c.id === clientId);
+      if (!client) return;
+
+      const buildDayHTML = (dayType, titleLabel) => {
+        const totals = computeDayTotals(client, dayType);
+        return `
+          <div style="margin-bottom: 28px; page-break-inside: avoid;">
+            <div style="background: #10223b; color: #ffffff; padding: 12px 16px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 15px;">${titleLabel}</strong>
+              <span style="font-size: 13px; color: #7dd3fc;">
+                Totale: <strong>${Math.round(totals.kcal)} kcal</strong> | Carb: ${formatNum(totals.carbs)}g | Prot: ${formatNum(totals.protein)}g | Grassi: ${formatNum(totals.fat)}g
+              </span>
+            </div>
+            ${MEAL_SLOTS.map(slot => {
+              const items = (client.plan[dayType] && client.plan[dayType][slot.key]) || [];
+              const comp = computeMealItems(items);
+              return `
+                <div style="border: 1px solid #d0ddd5; border-radius: 10px; margin-top: 10px; overflow: hidden;">
+                  <div style="background: #f4f7f5; padding: 8px 14px; display: flex; justify-content: space-between; font-size: 13px; border-bottom: 1px solid #d0ddd5;">
+                    <strong>${slot.label}</strong>
+                    <span>${Math.round(comp.totals.kcal)} kcal (C: ${formatNum(comp.totals.carbs)}g • P: ${formatNum(comp.totals.protein)}g • G: ${formatNum(comp.totals.fat)}g)</span>
+                  </div>
+                  <div style="padding: 8px 14px; font-size: 12px;">
+                    ${comp.items.length === 0 ? '<em style="color:#64748b;">Nessun alimento</em>' : comp.items.map(it => `
+                      <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #e2e8f0;">
+                        <span>${it.food.name}</span>
+                        <strong>${it.grams} g</strong>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      };
+
+      const logoHtml = `<img src="${getActiveBrandLogoSrc()}" style="height:60px;width:60px;border-radius:999px;object-fit:cover;border:2px solid #1ca3de;" />`;
+
+      const printWin = window.open('', '_blank', 'width=900,height=800');
+      if (!printWin) {
+        showToast('Consenti i popup nel browser per esportare il PDF.', 'error');
+        return;
+      }
+
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="it">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Piano Alimentare - ${client.firstName} ${client.lastName}</title>
+          <style>
+            body { font-family: 'Inter', Arial, sans-serif; color: #10223b; padding: 24px; max-width: 820px; margin: 0 auto; }
+            @media print { body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #10223b; padding-bottom: 14px; margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              ${logoHtml}
+              <div>
+                <h1 style="margin: 0; font-size: 20px;">${state.coach.name}</h1>
+                <p style="margin: 2px 0 0; font-size: 12px; color: #1ca3de; font-weight: bold;">PIANO NUTRIZIONALE PERSONALIZZATO ON / OFF</p>
+              </div>
+            </div>
+            <div style="text-align: right; font-size: 12px;">
+              <strong>Cliente: ${client.firstName} ${client.lastName}</strong><br/>
+              Altezza: ${client.height} cm • Peso: ${client.todayWeight || client.weight} kg • Età: ${client.age} anni<br/>
+              Data stampa: ${formatDateIT(getTodayISO())}
+            </div>
+          </div>
+
+          ${buildDayHTML('ON', 'GIORNO ON (Allenamento)')}
+          ${buildDayHTML('OFF', 'GIORNO OFF (Riposo)')}
+
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
+    }
+
+    // ============================================================================
+    // 10. RENDER PRINCIPALE DELL'APPLICAZIONE
+    // ============================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (!state.session || !state.session.role) {
+        app.innerHTML = renderLoginView();
+      } else if (state.session.role === 'coach') {
+        app.innerHTML = renderCoachView();
+      } else if (state.session.role === 'client') {
+        app.innerHTML = renderClientView();
+      }
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    // Avvio iniziale
+    setupPWAAssets();
+    render();
+  </script>
+</body>
+</html>
